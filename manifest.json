@@ -1,0 +1,23 @@
+{
+  "name": "PENTALABS QA & R&D Laboratory",
+  "short_name": "PENTALABS",
+  "description": "Dokumentasi dan monitoring QA & R&D laboratorium",
+  "lang": "id",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F3F3",
+  "theme_color": "#A51F26",
+  "icons": [
+    { "src": "./ikon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./ikon/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./ikon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Inspeksi FG", "url": "./index.html#/fg" },
+    { "name": "Inspeksi RM", "url": "./index.html#/rm" },
+    { "name": "Trialmix", "url": "./index.html#/trialmix" }
+  ]
+}
