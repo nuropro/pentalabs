@@ -9,7 +9,7 @@ Yang diperlukan:
 - 7 berkas backend: `appsscript.json`, `Kode.gs`, `Inti.gs`, `Logika.gs`, `Layanan.gs`, `Migrasi.gs`, `Setup.gs`.
 - `pentalabs.zip` (frontend).
 
-Sudah memasang versi 1.3.0? Langsung ke bagian [Cara memperbarui](#cara-memperbarui). Data dan kata sandi tidak berubah.
+Sudah memasang versi sebelumnya? Langsung ke bagian [Cara memperbarui](#cara-memperbarui). Data dan kata sandi tidak berubah.
 
 ---
 
@@ -51,7 +51,7 @@ Sudah memasang versi 1.3.0? Langsung ke bagian [Cara memperbarui](#cara-memperba
    ```bash
    git init
    git add .
-   git commit -m "PENTALABS v1.9.0"
+   git commit -m "PENTALABS v2.0.2"
    git branch -M main
    git remote add origin https://github.com/USERNAME/pentalabs.git
    git push -u origin main
@@ -72,9 +72,9 @@ Tanpa langkah ini, pengguna masuk dengan username dan kata sandi.
 ## D. Setelan awal
 
 1. Masuk dengan username `admin` dan kata sandi dari log, lalu buat kata sandi baru saat diminta.
-2. **Pengaturan → Umum**: alamat, penanda tangan CoA, dan berapa hari sebelumnya pengingat muncul. Nama perusahaan (PENTACHEM), kategori produk, awalan surat jalan (`PCI-SMF`), dan awalan nomor PO (`PCI-PO`) sudah terisi. Logo PENTACHEM tampil di dokumen selama nama perusahaan memuat kata itu.
+2. **Pengaturan → Umum**: alamat, nama dan jabatan penanda tangan CoA, dan berapa hari sebelumnya pengingat muncul. Nama perusahaan (PENTACHEM), kategori produk, awalan surat jalan (`PCI-SMF`), dan awalan nomor PO (`PCI-PO`) sudah terisi. Logo PENTACHEM tampil di laporan, lembar hasil uji, dan form trialmix selama nama perusahaan memuat kata itu. CoA dicetak tanpa logo.
 3. **Pengaturan → Halaman Masuk** (boleh dilewati): ganti gambar latar halaman masuk, ubah kalimat Standar Mutu PENTALABS, dan pilih setiap berapa detik kalimatnya bergeser.
-4. **Master Spesifikasi**: PENTA-212, PENTA-1801A, VIBO, dan GEDI sudah terisi dari berkas `7_Master_Spesifikasi.xlsx`. Tambahkan yang lain. Setiap perubahan tercatat di Riwayat Perubahan.
+4. **Master Spesifikasi**: PENTA-212, PENTA-1801A, VIBO, dan GEDI sudah terisi dari berkas `7_Master_Spesifikasi.xlsx`. Tambahkan yang lain. Setiap perubahan tercatat di Riwayat Perubahan. Di formulir yang sama Anda mengisi suhu uji pH dan SG, format CoA, serta berkas MSDS dan PDS.
 5. **Pengaturan → Peran & Hak Akses**: bila ada jabatan selain Staf Laboratorium (mis. Supervisor QC, Admin Gudang), klik **Tambah Peran**, beri nama, lalu centang menu yang boleh **Lihat** dan **Ubah**. Peran bisa juga ditambah langsung dari formulir **Tambah Pengguna** lewat tombol **Tambah Peran**.
 6. **Pengaturan → Pengguna**: tambahkan staf dan pilih perannya.
 
@@ -110,23 +110,40 @@ Klik **Sembunyikan menu** di bawah menu samping. Menu menyempit menjadi deretan 
 
 ## Cara memperbarui
 
-Contoh dari versi 1.8.0 ke 1.9.0:
+Contoh dari versi 1.9.0 ke 2.0.2. Bila Anda sudah memakai 2.0.0 atau 2.0.1, langkahnya lebih singkat, lihat **Dari 2.0.0 atau 2.0.1 ke 2.0.2** di bawah. **Data yang sudah tersimpan tidak dihapus dan tidak ditimpa.** Pembaruan hanya menambah kolom baru di sebelah kanan kolom yang sudah ada.
 
-1. Di Apps Script, ganti isi berkas backend yang berubah dengan yang baru, lalu simpan. Pada versi 1.9.0 yang berubah **Logika.gs** dan **Layanan.gs**. Mengganti ketujuh berkas juga aman.
-2. Tidak ada kolom baru, jadi **setupAppEnvironment** tidak wajib dijalankan. Isi **Pengaturan → Halaman Masuk** disimpan di baris **TAMPILAN_LOGIN** pada tab Pengaturan, dibuat otomatis saat pertama kali disimpan.
-3. **Deploy → Kelola deployment → ikon pensil → Versi: Versi baru → Deploy**. URL tetap sama.
-4. Ekstrak ZIP baru, salin isinya ke folder frontend lama, tetapi **jangan timpa `js/config.js`**. Folder lama menyimpan `.git`, jadi cukup jalankan:
+1. Buat cadangan dulu: buka spreadsheet **PENTALABS Database** di Google Drive → **File** → **Buat salinan**. Salinan ini hanya untuk berjaga-jaga.
+2. Di Apps Script, ganti isi **Inti.gs**, **Logika.gs**, dan **Layanan.gs** dengan yang baru, lalu simpan. Mengganti ketujuh berkas juga aman. Jangan membuat proyek Apps Script baru, karena proyek lama menyimpan alamat database Anda.
+3. **setupAppEnvironment** tidak wajib dijalankan. Kolom baru ditambahkan otomatis saat data di tab itu pertama kali disimpan. Bila ingin semuanya langsung terlihat, jalankan fungsi **perbaruiSkema** di `Migrasi.gs` sekali.
+4. **Deploy → Kelola deployment → ikon pensil → Versi: Versi baru → Deploy**. URL tetap sama.
+5. Ekstrak `pentalabs-v2.0.2-pembaruan.zip`, lalu salin semua isinya ke folder frontend lama dan pilih **Ganti berkas**. ZIP pembaruan sengaja tidak memuat `js/config.js`, jadi alamat server Anda tidak tertimpa. Folder lama menyimpan `.git`, jadi cukup jalankan perintah di bawah. Vercel dan GitHub Pages memperbarui situs sendiri setelah `git push`.
 
    ```bash
    git add .
-   git commit -m "PENTALABS v1.9.0"
+   git commit -m "PENTALABS v2.0.2"
    git push
    ```
+
+6. Buka aplikasi, tekan **Ctrl+Shift+R** sekali. Di HP, tutup aplikasinya lalu buka lagi.
+
+Kolom yang ditambahkan sejak versi 2.0.0:
+
+| Tab | Kolom baru |
+| :--- | :--- |
+| Spesifikasi Produk | Suhu Uji pH, Suhu Uji SG, Format CoA, Tanggal Revisi MSDS, Tanggal Revisi PDS |
+| Spesifikasi Material | Suhu Uji pH, Suhu Uji SG, Tanggal Revisi MSDS, Tanggal Revisi PDS |
+| FG | ID Spesifikasi |
+| COA | Tanggal Konfirmasi |
+
+Jabatan penanda tangan CoA sekarang **Chemist**, mengikuti format CoA rujukan. Bila ingin kembali ke **Manager Lab**, ubah di **Pengaturan → Umum** lalu simpan. Jabatan yang pernah Anda isi sendiri tidak berubah.
 
 Bila mengubah CSS atau JS sendiri, naikkan angka versi di `sw.js` dan `index.html`.
 
 **Riwayat pembaruan sebelumnya:**
 
+- **Dari 2.0.0 atau 2.0.1 ke 2.0.2:** cukup frontend, yaitu langkah 5 dan 6. Isi 2.0.1: CoA tanpa logo dan garis, huruf CoA Calibri. Isi 2.0.2: grafik tren memakai 2 desimal untuk pH dan 3 desimal untuk SG, dan persentase konfirmasi menghitung yang melewati H-2. Database tidak tersentuh. **Logika.gs** boleh ikut diganti supaya nomor versinya sama, tetapi tidak wajib.
+- **Dari 1.8.0 atau lebih lama langsung ke 2.0.2:** ganti ketujuh berkas, lalu ikuti langkah di atas.
+- **Dari 1.8.0 ke 1.9.0:** ganti **Logika.gs** dan **Layanan.gs**. Isi **Pengaturan → Halaman Masuk** disimpan di baris **TAMPILAN_LOGIN** pada tab Pengaturan.
 - **Dari 1.7.0 ke 1.8.0:** ganti **Logika.gs** dan **Migrasi.gs**. Peran **Superadmin** langsung tersedia.
 - **Dari 1.6.0 ke 1.7.0:** ganti **Logika.gs**. Kolom **Satuan Periode** di tab Alat dan Kalibrasi ditambahkan otomatis saat data alat pertama kali disimpan, atau dengan menjalankan **setupAppEnvironment** sekali lagi. Alat lama yang kolomnya kosong dianggap **Bulan**, jadi jadwalnya tidak berubah.
 - **Dari 1.5.0 ke 1.6.0:** ganti **Kode.gs** dan **Logika.gs**. Peran baru dan hak aksesnya disimpan di baris **HAK_AKSES** pada tab Pengaturan, dibuat otomatis saat Anda menyimpan peran pertama kali.
@@ -150,6 +167,12 @@ Bila mengubah CSS atau JS sendiri, naikkan angka versi di `sw.js` dan `index.htm
 | 2nd Adjustment tanpa produk tertentu | Rumus sama, tetapi batch produk yang dicentang lewat tombol saring di kartu tidak dihitung di pembilang maupun penyebut. Pilihan produk disimpan di perangkat masing-masing |
 | Awalan nomor PO | Cukup ketik `26/XII/001`, aplikasi menyimpan `PCI-PO 26/XII/001`. Beberapa PO dipisah titik koma. Nomor PO lama yang tidak diubah tetap seperti aslinya |
 | CoA beberapa batch | pH dan SG = rata-rata batch internal terpilih, Quantity = jumlah, Tanggal Produksi = batch paling awal |
+| Konfirmasi melewati H-2 (%) | Jumlah pengiriman yang Tanggal Konfirmasi-nya kurang dari 2 hari sebelum Tanggal Kirim (H-1, hari H, H+1, dan seterusnya) ÷ semua pengiriman yang punya Tanggal Kirim × 100. Pengiriman tanpa Tanggal Konfirmasi ikut dihitung di jumlah semua pengiriman, tetapi tidak dihitung melewati H-2. Angkanya mengikuti saringan di halaman Pengiriman CoA |
+| Nama produk yang sama | Boleh, asal ID berbeda. Batch lama tetap memakai spesifikasi ID yang lebih dulu ada. Saat mengisi Inspeksi FG, pilih produknya dari daftar supaya ID-nya ikut tersimpan. Nama material tetap tidak boleh sama |
+| Suhu uji pH dan SG | Diisi manual di Master Spesifikasi. Bila kosong dianggap 25–27 °C |
+| Format CoA | Otomatis mengikuti nama produk (PENTA-309, PENTA-212, PentaCLEAN, PentaCOAL, PentaCON, PentaDRY, PentaFLADD, lainnya format Umum). Bisa diganti atau diatur sendiri per produk di Master Spesifikasi |
+| Masa berlaku MSDS | Tanggal revisi terakhir + 5 tahun. Pengingat muncul 90 hari sebelumnya, bisa diubah di Pengaturan → Umum |
+| Pengingat yang ditutup | Tampil di hari ditutup dan hari berikutnya, lalu hilang. Batch yang sudah habis tidak muncul lagi saat re-test tiba |
 | Kalibrasi YEARLY | Tanggal kalibrasi + 365 hari |
 | Kalibrasi mingguan | Tanggal kalibrasi + 7 hari × jumlah minggu. Status **Mendekati** dan pengingat muncul sekitar seperempat periode sebelumnya (1 minggu = 2 hari sebelum), atau sesuai Pengaturan bila lebih pendek. Saat import, isian seperti `WEEKLY` atau `1 MINGGU` dibaca sebagai mingguan |
 
@@ -180,6 +203,8 @@ Bila mengubah CSS atau JS sendiri, naikkan angka versi di `sw.js` dan `index.htm
 | Tampilan masih versi lama | Ctrl+Shift+R, atau tutup lalu buka lagi aplikasinya |
 | Status inspeksi "Menunggu" | Appearance, pH, atau SG belum diisi, atau kode belum ada di Master Spesifikasi |
 | Gambar halaman masuk masih yang lama | Muat ulang halaman masuk sekali. Bila masih sama, pastikan **Layanan.gs** dan **Logika.gs** sudah versi 1.9.0 dan **Versi baru** sudah di-deploy |
+| "Nama ini dipakai ID … dan …" saat mengisi Inspeksi FG | Nama produk itu dipakai beberapa ID. Ketik namanya, lalu pilih ID yang benar dari daftar |
+| Pratinjau tidak terbuka setelah pembaruan | Pastikan berkas `js/pratinjau-export.js` dan `js/huruf-coa.js` ikut di-push, lalu tekan Ctrl+Shift+R |
 | "Email belum terdaftar" saat login Google | Daftarkan email itu di Pengaturan → Pengguna |
 | "Peran … tidak diberi akses …" | Peran pengguna itu belum dicentang untuk menu tersebut. Manager Lab mengaturnya di Pengaturan → Peran & Hak Akses |
 | "Terlalu banyak percobaan" | Tunggu 15 menit, atau jalankan `resetSandiAdmin` untuk akun admin |
@@ -188,4 +213,5 @@ Bila mengubah CSS atau JS sendiri, naikkan angka versi di `sw.js` dan `index.htm
 
 - Akun Google gratis memiliki kuota pemicu otomatis sekitar 90 menit per hari. PENTALABS memakai pemicu tiap 5 menit, masing-masing beberapa detik.
 - Daftar memuat 3.000 data terbaru per modul. Tombol **Muat semua** mengambil sisanya.
-- Berkas bukti maksimal 8 MB per berkas.
+- Berkas bukti, MSDS, dan PDS maksimal 8 MB per berkas. MSDS dan PDS lama tetap tersimpan di Google Drive, aplikasi menampilkan revisi terakhir.
+- PDF memakai huruf Latin. Emoji atau huruf Arab tercetak sebagai tanda tanya, dan pratinjau memberi tahu bila itu terjadi.

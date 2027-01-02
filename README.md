@@ -11,9 +11,11 @@ Aplikasi web dokumentasi dan monitoring QA & R&D laboratorium. Frontend statis (
 | `js/inti.js` | Sesi, klien API, cache instan, antrean simpan, router |
 | `js/ui.js`, `js/halaman.js`, `js/trialmix.js`, `js/laporan.js` | Tampilan dan halaman |
 | `js/ekspor.js` | Pembuat PDF dan Excel, pembaca Excel untuk import |
+| `js/pratinjau-export.js` | Jendela pratinjau sebelum unduh PDF atau PNG |
+| `js/huruf-coa.js` | Huruf CoA. Bentuk dan lebarnya setara Calibri, dimuat hanya saat CoA dibuat |
 | `js/demo.js` | Data contoh, hanya dipakai selama `config.js` belum diisi |
 | `sw.js`, `manifest.json` | PWA. API tidak pernah disimpan di cache |
 
 Tidak ada kata sandi, token, atau ID spreadsheet di repository ini. Semua rahasia berada di Script Properties backend.
 
-Lisensi pihak ketiga: font Poppins (SIL OFL 1.1, lihat `fonts/LICENSE-Poppins.txt`), ikon Material Symbols (Apache 2.0). Logo PENTACHEM milik perusahaan pemilik aplikasi.
+Lisensi pihak ketiga: font Poppins (SIL OFL 1.1, lihat `fonts/LICENSE-Poppins.txt`), huruf CoA turunan Carlito (SIL OFL 1.1, lihat `fonts/LICENSE-Carlito.txt`), ikon Material Symbols (Apache 2.0). Logo PENTACHEM milik perusahaan pemilik aplikasi.

@@ -5,25 +5,26 @@
  * ========================================================================== */
 function buatPL() {
   'use strict';
-  var PL = { VERSI: '1.9.0', A: {}, env: null };
+  var PL = { VERSI: '2.0.2', A: {}, env: null };
 
   /* ---------- 1. Skema tabel: satu modul = satu tab di Google Sheets ---------- */
   function K(k, h, t, o) { var c = { k: k, h: h, t: t || 'teks' }; if (o) Object.keys(o).forEach(function (x) { c[x] = o[x]; }); return c; }
   var JEJAK = [K('dibuat', 'Dibuat', 'waktu'), K('dibuat_oleh', 'Dibuat Oleh'), K('diubah', 'Diubah', 'waktu'), K('diubah_oleh', 'Diubah Oleh'), K('dihapus', 'Dihapus', 'waktu')];
   var BATAS = [
-    K('ph_min', 'pH Min', 'angka', { des: 2 }), K('ph_maks', 'pH Maks', 'angka', { des: 2 }),
-    K('sg_min', 'SG Min', 'angka', { des: 3 }), K('sg_maks', 'SG Maks', 'angka', { des: 3 }),
+    K('ph_min', 'pH Min', 'angka', { des: 2 }), K('ph_maks', 'pH Maks', 'angka', { des: 2 }), K('suhu_ph', 'Suhu Uji pH', 'teks', { suhu: 1, alias: ['suhu ph', 'suhu ph (°c)', 'suhu uji ph (°c)'] }),
+    K('sg_min', 'SG Min', 'angka', { des: 3 }), K('sg_maks', 'SG Maks', 'angka', { des: 3 }), K('suhu_sg', 'Suhu Uji SG', 'teks', { suhu: 1, alias: ['suhu sg', 'suhu sg (°c)', 'suhu uji sg (°c)'] }),
     K('wc_min', 'Water Content Min (%)', 'angka', { des: 2 }), K('wc_maks', 'Water Content Maks (%)', 'angka', { des: 2 }),
     K('cl_min', 'Cl Content Min (%)', 'angka', { des: 3 }), K('cl_maks', 'Cl Content Maks (%)', 'angka', { des: 3 }),
     K('ftir_min', 'Korelasi FTIR Min', 'angka', { des: 4, lama: ['Korelasi FTIR Min (%)'] }), K('ftir_maks', 'Korelasi FTIR Maks', 'angka', { des: 4, lama: ['Korelasi FTIR Maks (%)'] }),
     K('param_lain', 'Parameter Tambahan', 'json', { json: 'param' })
   ];
+  var DOKUMEN = [K('tgl_msds', 'Tanggal Revisi MSDS', 'tanggal', { alias: ['revisi msds', 'tgl revisi msds'] }), K('tgl_pds', 'Tanggal Revisi PDS', 'tanggal', { alias: ['revisi pds', 'tgl revisi pds'] })];
   var YT = { pilihan: ['Ya', 'Tidak'] };
 
   PL.TABEL = {
     fg: { tab: 'FG', awalan: 'FG', kolom: [
       K('id', 'NO ID'), K('tgl_produksi', 'Tanggal Produksi', 'tanggal', { wajib: 1 }), K('kategori', 'Kategori Produk', 'teks', { wajib: 1, alias: ['kategori'] }),
-      K('kode', 'Kode Produk', 'teks', { wajib: 1, alias: ['nama produk', 'produk', 'product', 'product code', 'product name'] }), K('batch', 'No Batch Internal', 'teks', { wajib: 1, alias: ['no batch', 'batch', 'nomor batch', 'batch no', 'batch number', 'nomor batch internal', 'batch internal'] }),
+      K('kode', 'Kode Produk', 'teks', { wajib: 1, alias: ['nama produk', 'produk', 'product', 'product code', 'product name'] }), K('batch', 'No Batch Internal', 'teks', { wajib: 1, alias: ['no batch', 'batch', 'nomor batch', 'batch no', 'batch number', 'nomor batch internal', 'batch internal'] }), K('spek_id', 'ID Spesifikasi'),
       K('qty', 'Quantity (KG/Liter)', 'angka', { wajib: 1, ribuan: 1, des: 3, alias: ['quantity', 'qty', 'quantity (kg/l)', 'quantity kg/liter', 'jumlah'] }), K('satuan', 'Satuan', 'teks', { pilihan: ['KG', 'Liter'], baku: 'KG' }),
       K('appearance', 'Appearance'), K('ph', 'pH', 'angka', { des: 2 }), K('sg', 'SG', 'angka', { des: 3 }),
       K('ts', 'TS/MC Content', 'angka', { des: 2, alias: ['ts/mc', 'ts', 'mc', 'ts content', 'mc content', 'water content', 'kadar air', 'ts/mc content (%)', 'water content (%)', 'water content %'] }), K('cl', 'Cl Content', 'angka', { des: 3, alias: ['cl', 'chloride', 'cl content (%)'] }), K('ftir', 'Korelasi FTIR', 'angka', { des: 4, alias: ['ftir', 'korelasi ftir (%)'] }), K('hasil_lain', 'Hasil Parameter Tambahan', 'json', { json: 'hasil' }),
@@ -45,13 +46,13 @@ function buatPL() {
       K('batch', 'No Batch Internal', 'teks', { wajib: 1, alias: ['batch internal', 'nomor batch internal', 'no batch int'] }), K('batch_eks', 'No Batch Eksternal', 'teks', { wajib: 1, alias: ['batch eksternal', 'nomor batch eksternal', 'no batch eks'] }),
       K('qty', 'Quantity', 'angka', { wajib: 1, ribuan: 1, des: 3, alias: ['qty', 'jumlah', 'quantity (kg/liter)', 'quantity (kg/l)'] }), K('satuan', 'Satuan', 'teks', { pilihan: ['KG', 'Liter'], baku: 'KG' }),
       K('appearance', 'Appearance'), K('ph', 'pH', 'angka', { des: 2 }), K('sg', 'SG', 'angka', { des: 3 }),
-      K('tgl_produksi', 'Tanggal Produksi', 'tanggal'), K('tgl_issue', 'Tanggal Issue', 'tanggal', { wajib: 1, alias: ['issue date'] }), K('tgl_kirim', 'Tanggal Kirim', 'tanggal', { alias: ['delivery date', 'tanggal pengiriman'] }),
+      K('tgl_produksi', 'Tanggal Produksi', 'tanggal'), K('tgl_issue', 'Tanggal Issue', 'tanggal', { wajib: 1, alias: ['issue date'] }), K('tgl_kirim', 'Tanggal Kirim', 'tanggal', { alias: ['delivery date', 'tanggal pengiriman'] }), K('tgl_konfirmasi', 'Tanggal Konfirmasi', 'tanggal', { alias: ['tgl konfirmasi', 'konfirmasi', 'confirmation date', 'tanggal konfirmasi pengiriman'] }),
       K('customer', 'Customer', 'teks', { wajib: 1, alias: ['pelanggan', 'nama customer'] })].concat(JEJAK) },
 
     sampel: { tab: 'Penerimaan Sampel', awalan: 'SMP', kolom: [
       K('id', 'NO ID'), K('tgl_terima', 'Tanggal Terima', 'tanggal', { wajib: 1, alias: ['tanggal'] }), K('kategori', 'Kategori Sampel', 'teks', { wajib: 1, pilihan: ['Kimia', 'Semen', 'Material Semen'], alias: ['kategori'] }),
       K('kode', 'Kode Sampel', 'teks', { wajib: 1, alias: ['nama sampel', 'sampel'] }), K('jumlah', 'Jumlah', 'teks', { wajib: 1, alias: ['qty', 'quantity'] }), K('asal', 'Asal', 'teks', { wajib: 1, alias: ['supplier', 'asal sampel', 'customer'] }),
-      K('hasil', 'Hasil Pengujian', 'panjang', { alias: ['hasil', 'hasil uji'] }), K('status', 'Status', 'teks', { wajib: 1, pilihan: ['Diterima', 'Ditolak'], baku: 'Diterima' }), K('keterangan', 'Keterangan', 'panjang')].concat(JEJAK) },
+      K('hasil', 'Hasil Pengujian', 'panjang', { alias: ['hasil', 'hasil uji'] }), K('status', 'Status', 'teks', { wajib: 1, pilihan: ['Menunggu', 'Diterima', 'Ditolak'], baku: 'Diterima' }), K('keterangan', 'Keterangan', 'panjang')].concat(JEJAK) },
 
     kirim: { tab: 'Pengiriman Sampel', awalan: 'KS', kolom: [
       K('id', 'NO ID'), K('nomor', 'Nomor Surat Jalan', 'teks', { alias: ['no surat jalan', 'surat jalan', 'nomor sj', 'no sj'] }), K('tgl_kirim', 'Tanggal Kirim', 'tanggal', { wajib: 1, alias: ['tanggal', 'tanggal pengiriman'] }), K('nama', 'Nama Sampel', 'teks', { wajib: 1, alias: ['sampel'] }),
@@ -63,10 +64,10 @@ function buatPL() {
       K('lembaga', 'Lembaga Kalibrasi', 'teks', { alias: ['lembaga'] }), K('status', 'Status', 'teks', { pilihan: ['Layak', 'Tidak Layak'] }), K('lokasi', 'Lokasi'), K('keterangan', 'Keterangan', 'panjang')].concat(JEJAK) },
 
     spek_produk: { tab: 'Spesifikasi Produk', kolom: [
-      K('id', 'ID', 'teks', { wajib: 1, kunci: 1, alias: ['id produk', 'kode'] }), K('nama', 'Nama Produk', 'teks', { wajib: 1, alias: ['nama', 'produk', 'kode produk'] }), K('kategori', 'Kategori Produk', 'teks', { alias: ['kategori'] }), K('appearance', 'Appearance')].concat(BATAS, [K('keterangan', 'Keterangan', 'panjang')], JEJAK) },
+      K('id', 'ID', 'teks', { wajib: 1, kunci: 1, alias: ['id produk', 'kode'] }), K('nama', 'Nama Produk', 'teks', { wajib: 1, alias: ['nama', 'produk', 'kode produk'] }), K('kategori', 'Kategori Produk', 'teks', { alias: ['kategori'] }), K('appearance', 'Appearance')].concat(BATAS, [K('format_coa', 'Format CoA', 'json', { json: 'format' })], DOKUMEN, [K('keterangan', 'Keterangan', 'panjang')], JEJAK) },
 
     spek_material: { tab: 'Spesifikasi Material', kolom: [
-      K('id', 'ID', 'teks', { wajib: 1, kunci: 1, alias: ['id material', 'kode'] }), K('nama', 'Nama Material', 'teks', { wajib: 1, alias: ['nama', 'material', 'kode material'] }), K('appearance', 'Appearance')].concat(BATAS, [K('keterangan', 'Keterangan', 'panjang')], JEJAK) },
+      K('id', 'ID', 'teks', { wajib: 1, kunci: 1, alias: ['id material', 'kode'] }), K('nama', 'Nama Material', 'teks', { wajib: 1, alias: ['nama', 'material', 'kode material'] }), K('appearance', 'Appearance')].concat(BATAS, DOKUMEN, [K('keterangan', 'Keterangan', 'panjang')], JEJAK) },
 
     trialmix: { tab: 'Trialmix', awalan: 'TMX', kolom: [
       K('id', 'NO ID'), K('template', 'Tipe Uji', 'teks', { wajib: 1 }), K('tipe_uji', 'Nama Pengujian'), K('customer', 'Customer', 'teks', { wajib: 1 }), K('tgl', 'Tanggal Trial', 'tanggal', { wajib: 1 }), K('tipe_semen', 'Tipe Semen', 'teks', { wajib: 1 }),
@@ -129,6 +130,7 @@ function buatPL() {
     if (aksi === 'tindak.list') return { mode: 'baca', fitur: ['dashboard', 'fg', 'rm', 'alat', 'trialmix'] };
     if (aksi === 'tindak.simpan' || aksi === 'lampiran.unggah') return { mode: 'tulis', fitur: [PL.fiturModul(p.modul)] };
     if (aksi === 'lampiran.ambil' || aksi === 'lampiran.hapus') { r = cariLampiran ? cariLampiran(p.id) : null; return r ? { mode: op === 'ambil' ? 'baca' : 'tulis', fitur: [PL.fiturModul(r.modul)] } : null; }
+    if (aksi === 'unduh.catat') return { mode: 'baca', fitur: [PL.fiturModul(p.modul)] };
     if (PL.MODUL.indexOf(m) < 0) return null;
     if (op === 'list' || op === 'ambil') return { mode: 'baca', fitur: [PL.fiturModul(m), 'laporan'].concat({ fg: ['coa'], spek_produk: ['fg', 'coa'], spek_material: ['rm'] }[m] || []) };
     if (op === 'simpan' || op === 'hapus') return { mode: 'tulis', fitur: [PL.fiturModul(m)] };
@@ -139,15 +141,16 @@ function buatPL() {
     return s.fitur.some(function (f) { var v = akses[f] || 'tidak'; return v === 'crud' || (s.mode === 'baca' && v === 'baca'); });
   };
   PL.PENGATURAN = [
-    { id: 'PERUSAHAAN', baku: 'PENTACHEM', bakuLama: 'PENTALABS', ket: 'Nama perusahaan di kop CoA dan laporan' },
-    { id: 'ALAMAT', baku: '', ket: 'Alamat di kop CoA' },
+    { id: 'PERUSAHAAN', baku: 'PENTACHEM', bakuLama: 'PENTALABS', ket: 'Nama perusahaan di kop laporan dan hasil uji' },
+    { id: 'ALAMAT', baku: '', ket: 'Alamat di kop laporan dan hasil uji' },
     { id: 'PENANDATANGAN', baku: '', ket: 'Nama penanda tangan CoA' },
-    { id: 'JABATAN', baku: 'Manager Lab', ket: 'Jabatan penanda tangan CoA' },
+    { id: 'JABATAN', baku: 'Chemist', bakuLama: 'Manager Lab', sadar: 1, ket: 'Jabatan penanda tangan CoA, tercetak di bawah tanda tangan' },
     { id: 'KATEGORI_PRODUK', baku: 'Cement Additive; Concrete Additive; Dry Mortar Additive; Fuel Additive; Degreaser; Custom', bakuLama: 'Admixture; Superplasticizer; Grinding Aid; Retarder; Accelerator; Waterproofing; Mortar; Grouting', ket: 'Daftar kategori produk, pisahkan dengan titik koma' },
     { id: 'AWALAN_SJ', baku: 'PCI-SMF', ket: 'Awalan nomor surat jalan otomatis, diikuti tanggal (contoh: PCI-SMF 20261217)' },
     { id: 'AWALAN_PO', baku: 'PCI-PO', kosong: 1, ket: 'Awalan nomor PO Inspeksi RM, ditambahkan otomatis (contoh: PCI-PO 26/XII/001). Kosongkan untuk mematikan' },
     { id: 'HARI_RETEST', baku: '30', ket: 'Pengingat re-test muncul berapa hari sebelum jatuh tempo', angka: 1 },
     { id: 'HARI_KALIBRASI', baku: '30', ket: 'Pengingat kalibrasi muncul berapa hari sebelum jatuh tempo', angka: 1 },
+    { id: 'HARI_MSDS', baku: '90', ket: 'Pengingat MSDS muncul berapa hari sebelum masa berlaku 5 tahun habis', angka: 1 },
     { id: 'TARGET_INDEKS', baku: '95', ket: 'Target indeks kuat tekan terhadap blanko (%)', angka: 1 }
   ];
 
@@ -273,6 +276,11 @@ function buatPL() {
     if (ada(min)) return 'Min. ' + f(min) + u;
     return '';
   };
+  /* Suhu uji pH dan SG diisi manual per spesifikasi. Kosong = 25–27 °C seperti sebelumnya */
+  PL.SUHU_BAKU = '25–27 °C';
+  PL.rapikanSuhu = function (v) { var s = rapi(v).slice(0, 40), n = s.replace(/\s*(°|º|derajat|deg)?\s*(c|celcius|celsius)?\.?$/i, ''); return /^\d+(?:[.,]\d+)?(?:\s*[-–—]\s*\d+(?:[.,]\d+)?)?$/.test(n) ? n.replace(/\s*[-–—]\s*/, '–') + ' °C' : s; };
+  PL.suhuUji = function (spek, k) { return (spek && rapi(spek['suhu_' + k])) || PL.SUHU_BAKU; };
+  PL.labelUji = function (spek, k) { var p = PL.PARAM.filter(function (x) { return x.k === k; })[0]; return k === 'ph' || k === 'sg' ? (k === 'ph' ? 'pH' : 'SG') + ' (' + PL.suhuUji(spek, k) + ')' : p ? p.label : k; };
   function normaTampak(s) { return norma(s).replace(/cokelat/g, 'coklat').replace(/\b(ber)?warna\b/g, ' ').replace(/cairan/g, 'cair').replace(/[-.,]/g, ' ').replace(/\s+/g, ' ').trim(); }
   PL.cariSpek = function (daftar, kode) {
     var n = norma(kode); if (!n) return null;
@@ -280,6 +288,14 @@ function buatPL() {
     for (var j = 0; j < daftar.length; j++) if (norma(daftar[j].id) === n) return daftar[j];
     return null;
   };
+  /* Nama produk boleh sama asal ID berbeda: baris FG menyimpan ID spesifikasinya (spek_id) */
+  PL.spekKembar = function (daftar, kode) { var n = norma(kode); return n ? (daftar || []).filter(function (s) { return norma(s.nama) === n; }) : []; };
+  PL.spekBaris = function (daftar, r) {
+    daftar = daftar || []; r = r || {}; var id = norma(r.spek_id), a = id ? daftar.filter(function (s) { return norma(s.id) === id; })[0] : null, b = PL.cariSpek(daftar, r.kode);
+    return a && (!b || norma(a.nama) === norma(r.kode)) ? a : b;
+  };
+  PL.spekRancu = function (daftar, r) { var k = PL.spekKembar(daftar, r && r.kode), id = norma(r && r.spek_id); return k.length > 1 && !k.some(function (s) { return norma(s.id) === id; }); };
+  PL.spekCoa = function (daftar, r, fg) { var a = PL.fgCoa(r, fg).ada[0]; return PL.spekBaris(daftar, a || r); };
   /* Nilai satu per satu: Lulus | Gagal | Belum diuji | Tanpa batas */
   /* Parameter uji tambahan per spesifikasi: [{ n: nama, s: satuan, min, maks }] disimpan sebagai JSON di satu sel */
   function uraiJSON(v, baku) { if (v && typeof v === 'object') return v; try { var o = JSON.parse(String(v || '')); return o && typeof o === 'object' ? o : baku; } catch (e) { return baku; } }
@@ -316,7 +332,7 @@ function buatPL() {
       out.status = (ada(p.min) && v < +p.min) || (ada(p.maks) && v > +p.maks) ? 'Gagal' : 'Lulus'; return out;
     });
     return PL.PARAM.map(function (p) {
-      var out = { k: p.k, label: p.label, utama: !!p.utama, hasil: h[p.k], batas: '', status: 'Tanpa batas', des: p.des, persen: !!p.persen };
+      var out = { k: p.k, label: PL.labelUji(spek, p.k), utama: !!p.utama, hasil: h[p.k], batas: '', status: 'Tanpa batas', des: p.des, persen: !!p.persen };
       if (!spek) return out;
       if (p.k === 'appearance') {
         if (!ada(spek.appearance)) return out;
@@ -483,7 +499,8 @@ function buatPL() {
       else if (c.t === 'tanggal') { v = PL.tanggal(v); if (v === null) { if (longgar) v = ''; else salah[c.k] = label + ' bukan tanggal yang valid.'; } }
       else if (c.t === 'yatidak') { var n = norma(v); v = n === '' ? '' : /^(ya|y|yes|v|√|✓|x|1|true|ada)$/.test(n) ? 'Ya' : 'Tidak'; }
       else if (c.t === 'panjang') v = String(v === null ? '' : v).trim().slice(0, 4000);
-      else if (c.t === 'json') { var jj = c.json === 'param' ? PL.rapikanParam(v) : PL.rapikanHasil(v); if (jj.salah && !longgar) salah[c.k] = jj.salah; v = jj.v; }
+      else if (c.t === 'json') { var jj = c.json === 'param' ? PL.rapikanParam(v) : c.json === 'format' ? PL.rapikanFormat(v) : PL.rapikanHasil(v); if (jj.salah && !longgar) salah[c.k] = jj.salah; v = jj.v; }
+      else if (c.suhu) v = PL.rapikanSuhu(v);
       else if (c.t === 'teks') { v = rapi(v).slice(0, 300); if (c.pilihan && v) { var p = c.pilihan.filter(function (x) { return norma(x) === norma(v); })[0]; if (p) v = p; else if (!longgar) salah[c.k] = label + ' tidak ada di pilihan.'; } }
       out[c.k] = v;
     });
@@ -511,12 +528,12 @@ function buatPL() {
     return { n: a.length, fg_id: a.map(function (x) { return x.id; }).join(', '), batch: a.map(function (x) { return x.batch; }).join(', '), kode: a[0].kode, kategori: a[0].kategori, appearance: ap.join(' / '),
       ph: rata('ph', 2), sg: rata('sg', 3), tgl_produksi: a.map(function (x) { return x.tgl_produksi; }).filter(Boolean).sort()[0] || '', satuan: sat,
       qty: samaSat && q.every(function (v) { return isFinite(v); }) ? bulat(q.reduce(function (s, v) { return s + v; }, 0), 3) : '',
-      kodeBeda: a.some(function (x) { return norma(x.kode) !== norma(a[0].kode); }), gagal: a.filter(function (x) { return x.status === 'Gagal'; }).map(function (x) { return x.batch; }) };
+      kodeBeda: a.some(function (x) { return norma(x.kode) !== norma(a[0].kode) || (ada(x.spek_id) && ada(a[0].spek_id) && norma(x.spek_id) !== norma(a[0].spek_id)); }), gagal: a.filter(function (x) { return x.status === 'Gagal'; }).map(function (x) { return x.batch; }) };
   };
   PL.turunan = function (modul, r, x) {
     var s;
     if (modul === 'fg') {
-      s = PL.cariSpek(x.spekP || [], r.kode);
+      s = PL.spekRancu(x.spekP, r) ? null : PL.spekBaris(x.spekP, r); r.spek_id = s ? s.id : '';
       if (s) { r.kode = s.nama; if (!r.kategori) r.kategori = s.kategori; }
       if (r.adj2 === 'Ya') r.adj = 'Ya';
       if (!r.tgl_retest && r.tgl_produksi) r.tgl_retest = PL.tambahHari(r.tgl_produksi, PL.HARI_RETEST_BAKU);
@@ -534,9 +551,77 @@ function buatPL() {
     return r;
   };
 
+  /* ---------- Format CoA per produk (v2.0) ----------
+     Baris yang tercetak di sertifikat: { k: asal hasil, n: nama tercetak, s: teks spesifikasi, h: teks hasil }.
+     k = appearance | ph | sg | ts | cl | ftir | 'x:<parameter tambahan>' | '' (teks tetap). s dan h kosong = diisi otomatis. */
+  PL.LABEL_COA = { appearance: 'Appearance', ph: 'pH', sg: 'Specific Gravity', ts: 'Water Content', cl: 'Chloride Content', ftir: 'FTIR Correlation' };
+  var CA = { k: 'appearance', n: 'Appearance' }, CP = { k: 'ph', n: 'pH' }, CS = { k: 'sg', n: 'Specific Gravity' }, CW = { k: 'ts', n: 'Water Content' }, CO = { k: '', n: 'Odor', s: 'Specific odor', h: 'Specific odor' }, CF = { k: '', n: 'Finger Print', s: '-', h: 'Please find attachment' };
+  PL.FORMAT_COA = [
+    { id: 'umum', nama: 'Umum', cocok: null, b: [CA, CP, CS] },
+    { id: 'cement1', nama: 'Additive Cement 1 (PENTA-309)', cocok: /^penta309/, b: [CA, CP, CS, CO, CW, { k: '', n: 'Non Flammable', s: 'Yes', h: 'Yes' }, { k: '', n: 'Water Soluble', s: 'Yes', h: 'Yes' }, CF] },
+    { id: 'cement2', nama: 'Additive Cement 2 (PENTA-212)', cocok: /^penta212/, b: [CA, CP, CS, CO, CW, CF] },
+    { id: 'pentaclean', nama: 'PentaCLEAN', cocok: /^pentaclean/, b: [CA, CS] },
+    { id: 'pentacoal', nama: 'PentaCOAL', cocok: /^pentacoal/, b: [CA, CP, CS] },
+    { id: 'pentacon', nama: 'PentaCON', cocok: /^pentacon/, b: [CA, CP, CS] },
+    { id: 'pentadry', nama: 'PentaDRY, PentaSilica, PentaBREAKER', cocok: /^penta(dry|silica|breaker)/, b: [CA] },
+    { id: 'pentafladd', nama: 'PentaFLADD', cocok: /^pentafladd/, b: [CA, { k: 'x:viscosity', n: 'Viscosity' }, CS] }
+  ];
+  PL.formatOtomatis = function (nama) { var n = norma(nama).replace(/[^a-z0-9]/g, ''); return PL.FORMAT_COA.filter(function (f) { return f.cocok && f.cocok.test(n); })[0] || PL.FORMAT_COA[0]; };
+  PL.formatCoa = function (spek) { var a = uraiJSON(spek && spek.format_coa, null); if (Array.isArray(a) && a.length) return { sendiri: true, b: a }; var f = PL.formatOtomatis(spek && spek.nama); return { sendiri: false, id: f.id, nama: f.nama, b: f.b }; };
+  PL.rapikanFormat = function (v) {
+    var a = uraiJSON(v, null), out = [], salah = ''; if (v === '' || v === null || v === undefined) return { v: '' }; if (!Array.isArray(a)) return { v: '', salah: 'Format CoA tidak dikenali.' };
+    a.slice(0, 30).forEach(function (x, i) {
+      x = x || {}; var k = String(x.k || ''), n = rapi(x.n).slice(0, 80), t = function (q) { return String(q === undefined || q === null ? '' : q).split('\n').map(rapi).join('\n').trim().slice(0, 300); }, s = t(x.s), h = t(x.h), o;
+      k = PL.LABEL_COA[k] ? k : /^x:/.test(k) && rapi(k.slice(2)) ? PL.kunciLain(k.slice(2)).slice(0, 82) : '';
+      if (!n) n = PL.LABEL_COA[k] || ''; if (!n) { if (k || s || h) salah = salah || 'Nama parameter CoA baris ' + (i + 1) + ' wajib diisi.'; return; }
+      o = { k: k, n: n }; if (s) o.s = s; if (h) o.h = h; out.push(o);
+    });
+    return { v: out.length ? JSON.stringify(out) : '', salah: salah };
+  };
+  /* Isi tabel Parameters | Specifications | Results. Angka memakai titik desimal seperti sertifikat rujukan */
+  PL.barisCoa = function (spek, r, fg) {
+    var f = PL.formatCoa(spek), a = PL.fgCoa(r, fg).ada, tetap = function (d) { return function (v) { return (+v).toFixed(d); }; }, lentur = function (d) { return function (v) { return String(+(+v).toFixed(d)); }; };
+    var gabung = function (ambil, d) { var v = a.map(ambil).filter(ada), n = v.map(function (q) { return PL.angka(q); }); if (!v.length) return ''; if (n.every(function (q) { return typeof q === 'number' && !isNaN(q); })) return n.length === 1 ? n[0] : +(n.reduce(function (x, y) { return x + y; }, 0) / n.length).toFixed(d); return v.map(rapi).filter(function (q, i, w) { return w.indexOf(q) === i; }).join(' / '); };
+    var batas = function (mn, mx, fn, u) { return ada(mn) && ada(mx) ? fn(mn) + ' - ' + fn(mx) + u : ada(mx) ? 'Max. ' + fn(mx) + u : ada(mn) ? 'Min. ' + fn(mn) + u : ''; };
+    var dua2 = function (v) { var t = (+v).toFixed(2); return t.length < 5 ? '0' + t : t; }, out = [];
+    f.b.forEach(function (x) {
+      var s = '', h = '', p, S = spek || {}, q;
+      if (x.k === 'appearance') { s = S.appearance; h = r.appearance; }
+      else if (x.k === 'ph') { s = batas(S.ph_min, S.ph_maks, dua2, ''); h = ada(r.ph) ? tetap(2)(r.ph) : ''; }
+      else if (x.k === 'sg') { s = batas(S.sg_min, S.sg_maks, tetap(3), ''); h = ada(r.sg) ? tetap(3)(r.sg) : ''; }
+      else if (x.k === 'ts') { s = batas(S.wc_min, S.wc_maks, lentur(2), '%'); q = gabung(function (y) { return y.ts; }, 2); h = ada(q) ? tetap(2)(q) + '%' : ''; }
+      else if (x.k === 'cl') { s = batas(S.cl_min, S.cl_maks, lentur(3), '%'); q = gabung(function (y) { return y.cl; }, 3); h = ada(q) ? lentur(3)(q) + '%' : ''; }
+      else if (x.k === 'ftir') { s = batas(S.ftir_min, +S.ftir_maks === 1 ? '' : S.ftir_maks, tetap(4), ''); q = gabung(function (y) { return y.ftir; }, 4); h = ada(q) ? tetap(4)(q) : ''; }
+      else if (x.k) {
+        p = PL.paramLain(S).filter(function (y) { return PL.kunciLain(y.n) === x.k; })[0]; var u = p && p.s ? (p.s === '%' ? '%' : ' ' + p.s) : '';
+        if (p) s = batas(p.min, p.maks, lentur(4), u); q = gabung(function (y) { var o = PL.hasilLain(y), kk = Object.keys(o).filter(function (z) { return PL.kunciLain(z) === x.k; })[0]; return kk === undefined ? '' : o[kk]; }, 4); h = typeof q === 'number' ? lentur(4)(q) + u : q;
+      }
+      if (!f.sendiri && x.k && !ada(s) && !ada(h)) return;                  // format otomatis: baris tanpa batas dan tanpa hasil tidak ikut tercetak
+      out.push({ k: x.k, n: x.n, s: x.s || s || '-', h: x.h || h || '-', kosong: !!x.k && !x.h && !ada(h) });
+    });
+    return out;
+  };
+  var BULAN_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  PL.fmtTglEN = function (iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? BULAN_EN[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : ''; };
+
+  /* ---------- Konfirmasi pengiriman: batasnya 2 hari sebelum Tanggal Kirim. Persen = yang melewati batas itu (H-1, H, H+1, dst.) dari semua pengiriman ---------- */
+  PL.HARI_KONFIRMASI = 2;
+  PL.selisihKonfirmasi = function (r) { return r.tgl_kirim && r.tgl_konfirmasi ? PL.selisih(r.tgl_konfirmasi, r.tgl_kirim) : NaN; };
+  PL.hitungKonfirmasi = function (rows) {
+    var o = { total: 0, tepat: 0, lambat: 0, belum: 0, tanpaKirim: 0, persen: 0 };
+    rows.forEach(function (r) { if (!r.tgl_kirim) { o.tanpaKirim++; return; } o.total++; var s = PL.selisihKonfirmasi(r); if (isNaN(s)) o.belum++; else if (s >= PL.HARI_KONFIRMASI) o.tepat++; else o.lambat++; });
+    o.persen = o.total ? Math.round(o.lambat / o.total * 1000) / 10 : 0; return o;
+  };
+
+  /* ---------- MSDS berlaku 5 tahun sejak tanggal revisi terakhir ---------- */
+  PL.TAHUN_MSDS = 5; PL.JENIS_DOKUMEN = { msds: 'MSDS', pds: 'PDS' };
+  PL.berlakuMsds = function (r) { return r && r.tgl_msds ? PL.tambahBulan(r.tgl_msds, PL.TAHUN_MSDS * 12) : ''; };
+  PL.statusMsds = function (r, hariIni, ambang) { var t = PL.berlakuMsds(r); if (!t) return ''; var s = PL.selisih(hariIni, t); return s < 0 ? 'Terlambat' : s <= (ambang || 90) ? 'Mendekati' : 'Layak'; };
+
   /* ---------- 6. Notifikasi dan dashboard (dihitung, tidak disimpan) ---------- */
+  PL.HARI_SELESAI = 2;
   PL.notifikasi = function (x, hariIni, cfg) {
-    var out = [], hR = +cfg.HARI_RETEST || 30, hK = +cfg.HARI_KALIBRASI || 30;
+    var out = [], hR = +cfg.HARI_RETEST || 30, hK = +cfg.HARI_KALIBRASI || 30, hM = +cfg.HARI_MSDS || 90;
     var tambah = function (o, jatuh, ambang) { var s = PL.selisih(hariIni, jatuh); if (isNaN(s) || s > ambang) return; o.jatuh = jatuh; o.sisa = s; o.status = s < 0 ? 'Overdue' : 'Due'; out.push(o); };
     x.fg.forEach(function (r) { if (r.tutup !== 'Ya' && r.tgl_retest) tambah({ jenis: 'retest', modul: 'fg', ref: r.id, judul: 'Re-test Batch ' + r.kode + ' (' + r.batch + ')', kategori: 'Inspeksi FG' }, r.tgl_retest, hR); });
     x.rm.forEach(function (r) {
@@ -550,7 +635,9 @@ function buatPL() {
       var isi = String(r.terisi || '').split(/[,\s]+/).map(Number);
       t.umur.forEach(function (u) { if (isi.indexOf(u[0]) < 0) tambah({ jenis: 'trialmix', modul: 'trialmix', ref: r.id, judul: 'Uji tekan umur ' + u[0] + ' hari, ' + r.id + ' (' + r.customer + ')', kategori: 'Trialmix Semen' }, PL.tambahHari(r.tgl, u[0]), 1); });
     });
-    (x.tindak || []).forEach(function (r) { if (r.tgl && PL.selisih(r.tgl, hariIni) <= 30) out.push({ jenis: 'selesai', modul: r.modul, ref: r.ref, judul: r.judul, kategori: r.modul === 'alat' ? 'Alat & Kalibrasi' : r.modul === 'rm' ? 'Inspeksi RM' : r.modul === 'fg' ? 'Inspeksi FG' : 'Trialmix Semen', jatuh: r.tgl, sisa: 0, status: 'Selesai' }); });
+    [['spek_produk', 'produk'], ['spek_material', 'material']].forEach(function (q) { (x[q[0]] || []).forEach(function (r) { var t = PL.berlakuMsds(r); if (t) tambah({ jenis: 'msds', modul: q[0], ref: r.id, judul: 'Masa berlaku MSDS ' + r.nama + ' (' + r.id + ')', kategori: 'Master Spesifikasi' }, t, hM); }); });
+    /* Yang sudah ditutup atau selesai hanya tampil 2 hari (hari itu dan besoknya), satu baris per uraian. Riwayat lengkap tetap ada di detail data */
+    var tampil = {}; (x.tindak || []).slice().reverse().forEach(function (r) { var catat = String(r.dibuat || '').slice(0, 10) || r.tgl, umur = PL.selisih(catat, hariIni), kk = r.modul + '|' + norma(r.judul); if (!r.tgl || isNaN(umur) || umur >= PL.HARI_SELESAI || tampil[kk]) return; tampil[kk] = 1; out.push({ jenis: 'selesai', modul: r.modul, ref: r.ref, judul: r.judul, kategori: r.modul === 'alat' ? 'Alat & Kalibrasi' : r.modul === 'rm' ? 'Inspeksi RM' : r.modul === 'fg' ? 'Inspeksi FG' : 'Trialmix Semen', jatuh: r.tgl, sisa: 0, status: 'Selesai' }); });
     var urut = { Overdue: 0, Due: 1, Selesai: 2 };
     return out.sort(function (a, b) { return urut[a.status] - urut[b.status] || (a.status === 'Selesai' ? (a.jatuh < b.jatuh ? 1 : -1) : a.status === 'Overdue' ? b.sisa - a.sisa : a.sisa - b.sisa); });
   };
@@ -695,7 +782,7 @@ function buatPL() {
   function db() { return PL.env.db; }
   function hidup(t) { return db().all(t).filter(function (r) { return !r.dihapus; }); }
   PL.hidup = hidup;
-  PL.setelan = function () { var o = {}; PL.PENGATURAN.forEach(function (p) { o[p.id] = p.baku; }); db().all('pengaturan').forEach(function (r) { var p = PL.PENGATURAN.filter(function (y) { return y.id === r.id; })[0]; if (p && (ada(r.nilai) || p.kosong) && String(r.nilai) !== p.bakuLama) o[r.id] = ada(r.nilai) ? String(r.nilai) : ''; }); return o; };
+  PL.setelan = function () { var o = {}; PL.PENGATURAN.forEach(function (p) { o[p.id] = p.baku; }); db().all('pengaturan').forEach(function (r) { var p = PL.PENGATURAN.filter(function (y) { return y.id === r.id; })[0]; if (p && (ada(r.nilai) || p.kosong) && (String(r.nilai) !== p.bakuLama || (p.sadar && r.ket === p.ket))) o[r.id] = ada(r.nilai) ? String(r.nilai) : ''; }); return o; };
   function idBaru(t) {
     var a = PL.TABEL[t].awalan, n = +PL.env.urut(t) || 0;
     db().all(t).forEach(function (r) { var m = String(r.id).match(/(\d+)$/); if (m && String(r.id).indexOf(a) === 0) n = Math.max(n, +m[1]); });
@@ -705,7 +792,7 @@ function buatPL() {
   PL.catat = function (ctx, aksi, modul, ref, detail) { db().insert('audit', [{ waktu: PL.env.waktu(), oleh: ctx.u ? ctx.u.nama : 'Sistem', aksi: aksi, modul: modul || '', ref: ref || '', detail: String(detail || '').slice(0, 900) }]); };
   function konteksSpek(m) { return m === 'fg' ? { spekP: hidup('spek_produk') } : m === 'rm' ? { spekM: hidup('spek_material') } : m === 'coa' ? { fg: hidup('fg') } : {}; }
   function beda(t, lama, baru) {
-    var o = []; PL.kolom(t).forEach(function (c) { if (baru[c.k] === undefined || c.t === 'rumus' || /^(dibuat|diubah|data|lembar)/.test(c.k)) return; if (String(ada(lama[c.k]) ? lama[c.k] : '') !== String(ada(baru[c.k]) ? baru[c.k] : '')) o.push(c.h + ': ' + (ada(lama[c.k]) ? lama[c.k] : 'kosong') + ' → ' + (ada(baru[c.k]) ? baru[c.k] : 'kosong')); });
+    var o = []; PL.kolom(t).forEach(function (c) { if (baru[c.k] === undefined || c.t === 'rumus' || /^(dibuat|diubah|data|lembar)/.test(c.k)) return; if (String(ada(lama[c.k]) ? lama[c.k] : '') !== String(ada(baru[c.k]) ? baru[c.k] : '')) o.push(c.json === 'format' ? c.h + ' diubah' : c.h + ': ' + (ada(lama[c.k]) ? lama[c.k] : 'kosong') + ' → ' + (ada(baru[c.k]) ? baru[c.k] : 'kosong')); });
     return o.join('; ');
   }
 
@@ -745,11 +832,12 @@ function buatPL() {
       if (lama || T.awalan) delete d.id;
       var s = PL.siapkanBaris(m, d, lama), r = s.r, salah = s.salah;
       if (m === 'rm' && ada(r.po) && (!lama || norma(r.po) !== norma(lama.po))) r.po = PL.pakaiAwalanPO(r.po, PL.setelan().AWALAN_PO);
-      if (m === 'fg' && r.kode && !PL.cariSpek(s.x.spekP, r.kode)) salah.kode = 'Kode produk belum ada di Master Spesifikasi.';
+      if (m === 'fg' && r.kode && PL.spekRancu(s.x.spekP, r)) salah.kode = 'Nama ini dipakai ID ' + PL.spekKembar(s.x.spekP, r.kode).map(function (y) { return y.id; }).join(' dan ') + '. Pilih produknya dari daftar.';
+      else if (m === 'fg' && r.kode && !PL.spekBaris(s.x.spekP, r)) salah.kode = 'Kode produk belum ada di Master Spesifikasi.';
       if (m === 'rm' && r.kode && !PL.cariSpek(s.x.spekM, r.kode)) salah.kode = 'Kode material belum ada di Master Spesifikasi.';
       if (m === 'coa' && !salah.batch) { var g = PL.fgCoa(r, s.x.fg), j = PL.gabungFG(g.ada); if (g.hilang.length) salah.batch = 'Batch ' + g.hilang.join(', ') + ' belum ada di Inspeksi FG.'; else if (!j) salah.batch = 'Batch ini belum ada di Inspeksi FG.'; else if (j.gagal.length) salah.batch = 'Batch ' + j.gagal.join(', ') + ' berstatus Gagal, CoA tidak bisa dibuat.'; else if (j.kodeBeda) salah.batch = 'Semua batch internal dalam satu CoA harus produk yang sama.'; else if (j.n > PL.MAKS_BATCH_COA) salah.batch = 'Maksimal ' + PL.MAKS_BATCH_COA + ' batch internal dalam satu CoA.'; else if (!ada(r.qty) && ada(j.qty)) { r.qty = j.qty; delete salah.qty; } }
-      if (m === 'fg' || m === 'rm') { var dup = hidup(m).filter(function (y) { return y.id !== p.id && PL.kunciAlami(m, y) === PL.kunciAlami(m, r); })[0]; if (dup && !salah.batch) salah.batch = 'Batch ini sudah tercatat di ' + dup.id + '.'; }
-      if (spek) { var kem = hidup(m).filter(function (y) { return y.id !== (p.id || null) && norma(y.nama) === norma(r.nama); })[0]; if (kem) salah.nama = 'Nama ini sudah dipakai ID ' + kem.id + '.'; PL.PARAM.forEach(function (q) { if (q.min && ada(r[q.min]) && ada(r[q.maks]) && +r[q.min] > +r[q.maks]) salah[q.maks] = 'Batas maksimum lebih kecil dari minimum.'; }); }
+      if (m === 'fg' || m === 'rm') { var dup = hidup(m).filter(function (y) { return y.id !== p.id && PL.kunciAlami(m, y) === PL.kunciAlami(m, r) && !(m === 'fg' && ada(y.spek_id) && ada(r.spek_id) && norma(y.spek_id) !== norma(r.spek_id)); })[0]; if (dup && !salah.batch) salah.batch = 'Batch ini sudah tercatat di ' + dup.id + '.'; }
+      if (spek) { var kem = hidup(m).filter(function (y) { return y.id !== (p.id || null) && norma(y.nama) === norma(r.nama); })[0]; if (kem && m === 'spek_material') salah.nama = 'Nama ini sudah dipakai ID ' + kem.id + '.'; PL.PARAM.forEach(function (q) { if (q.min && ada(r[q.min]) && ada(r[q.maks]) && +r[q.min] > +r[q.maks]) salah[q.maks] = 'Batas maksimum lebih kecil dari minimum.'; }); }
       if (m === 'rm' && r.tgl_buat && r.tgl_exp && r.tgl_exp < r.tgl_buat) salah.tgl_exp = 'Expiry Date lebih awal dari Manufacture Date.';
       if (m === 'coa' && r.tgl_kirim && r.tgl_issue && r.tgl_kirim < r.tgl_issue) salah.tgl_kirim = 'Tanggal Kirim lebih awal dari Tanggal Issue.';
       var mati = null;
@@ -769,8 +857,10 @@ function buatPL() {
         if (mati) db().update(m, r.id, r); else db().insert(m, [r]);
         PL.catat(ctx, 'Tambah', T.tab, r.id, r.kode || r.nama || '');
       }
+      /* Nama produk kini dipakai dua ID: inspeksi lama diikat ke spesifikasi yang sudah ada lebih dulu */
+      if (m === 'spek_produk' && kem) hidup('fg').forEach(function (y) { if (!ada(y.spek_id) && norma(y.kode) === norma(r.nama)) db().update('fg', y.id, { spek_id: kem.id }, true); });
       /* Batas spesifikasi berubah → status Lulus/Gagal yang lama TIDAK ikut berubah. Hanya yang masih Menunggu dinilai ulang. */
-      if (spek) { var mm = m === 'spek_produk' ? 'fg' : 'rm'; hidup(mm).forEach(function (y) { if (y.status !== 'Menunggu' || (norma(y.kode) !== norma(r.nama) && norma(y.kode) !== norma(r.id))) return; var st = PL.statusUji(r, y); if (st !== 'Menunggu') db().update(mm, y.id, { status: st }); }); }
+      if (spek) { var mm = m === 'spek_produk' ? 'fg' : 'rm', sl = hidup(m); hidup(mm).forEach(function (y) { if (y.status !== 'Menunggu' || (norma(y.kode) !== norma(r.nama) && norma(y.kode) !== norma(r.id))) return; if (mm === 'fg' && (PL.spekRancu(sl, y) || PL.spekBaris(sl, y).id !== r.id)) return; var st = PL.statusUji(r, y); if (st !== 'Menunggu') db().update(mm, y.id, { status: st }, true); }); }
       return { id: r.id, baris: r };
     } };
   });
@@ -815,6 +905,7 @@ function buatPL() {
     if (d.tgl && d.tgl > PL.env.hariIni()) salah.tgl = 'Tanggal selesai tidak boleh di masa depan.';
     if (p.tutup) {
       if (m === 'alat') throw galat('VALIDATION', 'Pengingat kalibrasi tidak bisa ditutup. Catat hasil kalibrasinya.');
+      if (r.tutup === 'Ya') { var sdh = {}; PL.kunciDaftar(m).forEach(function (k) { sdh[k] = r[k]; }); return { ref: p.ref, modul: m, baris: sdh }; }   // sudah ditutup: tidak dicatat dua kali
       jenis = 'Pengingat ditutup'; d.hasil = d.hasil || 'Ditutup'; d.berikut = ''; jatuh = m === 'trialmix' ? '' : PL.tglPengingat(r); ubah.tutup = 'Ya';
     } else if (m === 'alat') {
       jenis = 'Kalibrasi'; jatuh = r.tgl_next; if (['Layak', 'Tidak Layak'].indexOf(d.hasil) < 0) salah.hasil = 'Pilih hasil kalibrasi.';
@@ -836,8 +927,24 @@ function buatPL() {
     return { ref: p.ref, modul: m, baris: br };
   } };
 
+  /* Dokumen MSDS/PDS di Master Spesifikasi: dipanggil setelah berkas tersimpan (server dan mode demo) */
+  PL.siapDokumen = function (p) {
+    var m = String(p.modul), j = String(p.jenis); if (!/^spek_(produk|material)$/.test(m) || !PL.JENIS_DOKUMEN[j]) throw galat('VALIDATION', 'Dokumen spesifikasi hanya MSDS atau PDS.');
+    var t = PL.tanggal(p.tgl_revisi); if (!t) throw galat('VALIDATION', 'Tanggal revisi wajib diisi.', { tgl_revisi: 'Tanggal revisi wajib diisi.' }); if (t > PL.env.hariIni()) throw galat('VALIDATION', 'Tanggal revisi tidak boleh di masa depan.', { tgl_revisi: 'Tidak boleh di masa depan.' });
+    return { kolom: 'tgl_' + j, tgl: t, nama: PL.JENIS_DOKUMEN[j] };
+  };
+  PL.catatDokumen = function (ctx, p) {
+    var d = PL.siapDokumen(p), r = db().get(p.modul, p.ref), ubah = { diubah: PL.env.waktu(), diubah_oleh: ctx.u.nama }, br = {}; if (!r || r.dihapus) throw galat('NOT_FOUND', 'Spesifikasi tidak ditemukan.');
+    ubah[d.kolom] = d.tgl; db().update(p.modul, p.ref, ubah, true); PL.catat(ctx, 'Unggah ' + d.nama, PL.TABEL[p.modul].tab, p.ref, r.nama + ', revisi ' + PL.fmtTgl(d.tgl));
+    r = db().get(p.modul, p.ref); PL.kunciDaftar(p.modul).forEach(function (k) { br[k] = r[k]; }); return br;
+  };
+  /* Unduhan dari pratinjau dicatat di Audit Log, menggantikan keterangan cetak di kertas */
+  PL.A['unduh.catat'] = { peran: SEMUA, tulis: 1, fn: function (ctx, p) {
+    var F = { pdf: 'PDF', png: 'PNG' }, m = String(p.modul), lap = m === 'laporan', r = lap ? null : PL.TABEL[m] && PL.MODUL.indexOf(m) > -1 ? db().get(m, p.ref) : null; if (!lap && (!r || r.dihapus)) throw galat('NOT_FOUND', 'Data tidak ditemukan. Mungkin sudah dihapus pengguna lain.');
+    PL.catat(ctx, 'Unduh ' + (F[p.format] || 'berkas'), lap ? 'Laporan' : PL.TABEL[m].tab, lap ? '' : r.id, lap ? '' : r.kode || r.customer || ''); return {};
+  } };
   PL.A['dash.data'] = { peran: SEMUA, cache: 2, fn: function (ctx, p) {
-    return PL.hitungDashboard({ fg: hidup('fg'), rm: hidup('rm'), coa: hidup('coa'), alat: hidup('alat'), trialmix: hidup('trialmix'), tindak: hidup('tindak') }, PL.env.hariIni(), PL.setelan(), p || {});
+    return PL.hitungDashboard({ fg: hidup('fg'), rm: hidup('rm'), coa: hidup('coa'), alat: hidup('alat'), trialmix: hidup('trialmix'), tindak: hidup('tindak'), spek_produk: hidup('spek_produk'), spek_material: hidup('spek_material') }, PL.env.hariIni(), PL.setelan(), p || {});
   } };
 
   /* ---------- Hak akses per peran (v1.6): Manager Lab mengatur Lihat/Ubah per fitur untuk tiap peran ---------- */
@@ -952,7 +1059,7 @@ function buatPL() {
       if (d[c.id] === undefined) return; var v = rapi(d[c.id]).slice(0, 1000);
       if (c.angka) { v = PL.angka(v); if (v === '' || isNaN(v) || v < 0 || v > 400) throw galat('VALIDATION', c.ket + ' harus angka 0–400.', (function () { var o = {}; o[c.id] = 'Isi angka 0–400.'; return o; })()); v = String(v); }
       if (v === lama[c.id]) return; ub.push(c.id + ': ' + lama[c.id] + ' → ' + v);
-      if (db().get('pengaturan', c.id)) db().update('pengaturan', c.id, { nilai: v }); else db().insert('pengaturan', [{ id: c.id, nilai: v, ket: c.ket }]);
+      if (db().get('pengaturan', c.id)) db().update('pengaturan', c.id, c.sadar ? { nilai: v, ket: c.ket } : { nilai: v }); else db().insert('pengaturan', [{ id: c.id, nilai: v, ket: c.ket }]);
     });
     if (ub.length) PL.catat(ctx, 'Ubah', 'Pengaturan', '', ub.join('; ')); return PL.setelan();
   } };
@@ -984,7 +1091,8 @@ function buatPL() {
   PL.A['impor.baris'] = { peran: MANAGER, tulis: 1, fn: function (ctx, p) {
     var m = p.modul, uji = !!p.uji; if (PL.MODUL_IMPOR.indexOf(m) < 0) throw galat('VALIDATION', 'Modul tidak dikenal.');
     var ada2 = {}, idPakai = {}, dalam = {}, out = { sumber: 0, tambah: 0, perbarui: 0, lewati: 0, catatan: [] }, baru = [], kini = PL.env.waktu(), hari = PL.env.hariIni(), T = PL.TABEL[m], urut = null, x = konteksSpek(m);
-    db().all(m).forEach(function (r) { idPakai[norma(r.id)] = r; if (!r.dihapus) ada2[PL.kunciAlami(m, r)] = r; });
+    var kembar = {}, kunciX = function (r) { return PL.kunciAlami(m, r) + (kembar[norma(r.kode)] > 1 && ada(r.spek_id) ? '|' + norma(r.spek_id) : ''); }; (x.spekP || []).forEach(function (q) { kembar[norma(q.nama)] = (kembar[norma(q.nama)] || 0) + 1; });
+    db().all(m).forEach(function (r) { idPakai[norma(r.id)] = r; if (!r.dihapus) ada2[kunciX(r)] = r; });
     var kat = PL.setelan().KATEGORI_PRODUK.split(';').map(rapi).filter(Boolean), beri = function () { if (urut === null) { var id = idBaru(m); urut = +id.match(/(\d+)$/)[1]; return id; } do { urut++; } while (idPakai[norma(T.awalan + ('0000' + urut).slice(-Math.max(4, String(urut).length)))]); return T.awalan + ('0000' + urut).slice(-Math.max(4, String(urut).length)); };
     var catat = function (no, s) { if (out.catatan.length < 40) out.catatan.push('Baris ' + no + ': ' + s); };
     (p.baris || []).slice(0, 1000).forEach(function (src, i) {
@@ -1010,8 +1118,9 @@ function buatPL() {
       if (kurang.length && (tanya.length || !PL.kolom(m).some(function (c) { return c.k !== 'id' && c.k !== 'satuan' && c.t !== 'rumus' && ada(h.data[c.k]); }))) { out.lewati++; catat(no, 'baris contoh, dilewati.'); return; }
       if (tanya.length) catat(no, tanya.join(' dan ') + ' masih berisi petunjuk pilihan, dikosongkan. Lengkapi di aplikasi.');
       if (kurang.length && !(m === 'kirim' && r.nama)) { out.lewati++; catat(no, 'dilewati, kolom ' + kurang.map(function (k) { return PL.kolom(m).filter(function (c) { return c.k === k; })[0].h; }).join(' dan ') + ' kosong.'); return; }
-      if ((m === 'fg' || m === 'rm') && !PL.cariSpek(m === 'fg' ? x.spekP : x.spekM, r.kode)) catat(no, r.kode + ' belum ada di Master Spesifikasi, status Menunggu.');
-      var kk = PL.kunciAlami(m, r); if (dalam[kk]) { out.lewati++; catat(no, 'dilewati, kembar dengan baris ' + dalam[kk] + '.'); return; } dalam[kk] = no;
+      if (m === 'fg' && PL.spekRancu(x.spekP, r)) catat(no, r.kode + ' dipakai beberapa ID di Master Spesifikasi, status Menunggu. Isi kolom ID Spesifikasi atau pilih produknya di aplikasi.');
+      else if ((m === 'fg' || m === 'rm') && !(m === 'fg' ? PL.spekBaris(x.spekP, r) : PL.cariSpek(x.spekM, r.kode))) catat(no, r.kode + ' belum ada di Master Spesifikasi, status Menunggu.');
+      var kk = kunciX(r); if (dalam[kk]) { out.lewati++; catat(no, 'dilewati, kembar dengan baris ' + dalam[kk] + '.'); return; } dalam[kk] = no;
       if (p.tutupLama && (m === 'fg' || m === 'rm')) { var t = r.tgl_retest || r.tgl_exp; if (t && t < hari) r.tutup = 'Ya'; }
       var lama = ada2[kk];
       if (lama) {

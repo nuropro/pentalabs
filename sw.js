@@ -1,8 +1,8 @@
 /* Service worker PENTALABS: hanya menyimpan berkas tampilan. Data (Google Apps Script) TIDAK PERNAH di-cache.
    Naikkan VERSI setiap kali berkas tampilan diperbarui. */
-const VERSI = 'pentalabs-1.9.0';
-const V = '?v=1.9.0';
-const ASET = ['./', './index.html', './manifest.json', './css/style.css' + V, './js/config.js', ...['ikon', 'logika', 'inti', 'ui', 'halaman', 'trialmix', 'laporan', 'app', 'ekspor'].map((n) => './js/' + n + '.js' + V), ...[400, 500, 600, 700].map((w) => './fonts/poppins-' + w + '.woff2'), './ikon/icon-192.png', './ikon/icon-512.png', './ikon/favicon.png', './ikon/apple-touch-icon.png', './ikon/logo.png', './ikon/lab.jpg'];
+const VERSI = 'pentalabs-2.0.2';
+const V = '?v=2.0.2';
+const ASET = ['./', './index.html', './manifest.json', './css/style.css' + V, './js/config.js', ...['ikon', 'logika', 'inti', 'ui', 'halaman', 'trialmix', 'laporan', 'app', 'ekspor', 'pratinjau-export', 'huruf-coa'].map((n) => './js/' + n + '.js' + V), ...[400, 500, 600, 700].map((w) => './fonts/poppins-' + w + '.woff2'), './ikon/icon-192.png', './ikon/icon-512.png', './ikon/favicon.png', './ikon/apple-touch-icon.png', './ikon/logo.png', './ikon/lab.jpg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSI).then((c) => c.addAll(ASET.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('pentalabs-') && k !== VERSI).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

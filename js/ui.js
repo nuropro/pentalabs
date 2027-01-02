@@ -56,6 +56,7 @@ var _nf = 0;
 function isian(f, v) {
   var id = 'f' + (++_nf), at = ' id="' + id + '" name="' + f.k + '"' + (f.tempat ? ' placeholder="' + esc(f.tempat) + '"' : '') + (f.mati ? ' readonly' : ''), c;
   v = v === undefined || v === null ? '' : v;
+  if (f.t === 'sembunyi') return '<input type="hidden" name="' + f.k + '" value="' + esc(v) + '">';
   if (f.t === 'angka') c = '<input class="isian" type="text" inputmode="decimal" autocomplete="off"' + at + ' value="' + esc(typeof v === 'number' ? PL.fmtIsi(v) : v) + '">';
   else if (f.t === 'tanggal') c = '<input class="isian" type="date"' + at + ' value="' + esc(v) + '">';
   else if (f.t === 'panjang') c = '<textarea class="isian"' + at + '>' + esc(v) + '</textarea>';
@@ -67,6 +68,8 @@ function isian(f, v) {
   else if (f.t === 'saran') c = '<div class="kombo"><input class="isian" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" data-saran' + at + ' value="' + esc(v) + '"></div>';
   else if (f.t === 'batchmulti') c = '<input type="hidden" name="' + f.k + '" value="' + esc(v) + '"><div class="bm"><div class="bm-chip" data-bm-chip></div><div class="kombo"><input class="isian" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" id="' + id + '" data-bm-cari' + (f.tempat ? ' placeholder="' + esc(f.tempat) + '"' : '') + '></div></div>';
   else if (f.t === 'paramlain') c = '<div class="pl-ed"><input type="hidden"' + at + ' value="' + esc(v) + '"><div class="pl-kepala" aria-hidden="true"><span>Nama parameter</span><span>Satuan</span><span>Minimum</span><span>Maksimum</span><span></span></div><div data-pl-baris>' + PL.paramLain({ param_lain: v }).map(barisParam).join('') + '</div><p class="ket pl-kosong">Belum ada parameter lain. Contoh: Viskositas, Kadar Padatan, Kehalusan.</p><button type="button" class="tbl" data-pl-tambah>' + ik('add', 'k') + 'Tambah Parameter</button></div>';
+  else if (f.t === 'formatcoa') return '<div class="f ' + (f.l || '') + '" data-f="' + f.k + '"><label for="' + id + 'p"><span>Isi CoA untuk produk ini</span></label>' + edFormat(v, id) + '<div class="salah" role="alert" hidden></div></div>';
+  else if (f.t === 'dokumen') c = '<div class="dok-isi"><input class="isian" type="date"' + at + ' value="' + esc(v) + '"><label class="tbl">' + ik('upload', 'k') + '<span data-dok-nama>Pilih berkas</span><input type="file" class="sr" data-dok-file="' + f.dok + '" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.doc" aria-label="Berkas ' + f.dok.toUpperCase() + '"></label></div>';
   else if (f.t === 'hasillain') return '<div class="' + (f.l || '') + ' hl"><input type="hidden" name="' + f.k + '" value="' + esc(v) + '"><div class="f-kisi" data-hl-wadah hidden></div><div class="f" data-f="' + f.k + '"><div class="salah" role="alert" hidden></div></div></div>';
   else if (f.t === 'sandi') c = '<div class="sandi"><input class="isian" type="password" autocomplete="new-password"' + at + '><button type="button" class="tbl-ikon" data-intip aria-label="Tampilkan kata sandi">' + ik('visibility') + '</button></div>';
   else c = '<input class="isian" type="' + (f.t || 'text') + '" autocomplete="off"' + at + ' value="' + esc(v) + '"' + (f.saran ? ' list="' + id + 's"' : '') + '>' + (f.saran ? '<datalist id="' + id + 's">' + f.saran.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('') + '</datalist>' : '');
@@ -77,6 +80,51 @@ function sinkronParam(ed) { var a = $$('.pl-b', ed).map(function (b) { var o = {
 document.addEventListener('click', function (e) { var t = e.target.closest('[data-pl-tambah],[data-pl-hapus]'); if (!t) return; var ed = t.closest('.pl-ed'); if (t.hasAttribute('data-pl-tambah')) { var w = $('[data-pl-baris]', ed); w.insertAdjacentHTML('beforeend', barisParam()); $('.pl-b:last-child [data-pl=n]', w).focus(); } else { t.closest('.pl-b').remove(); sinkronParam(ed); } });
 document.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.pl) sinkronParam(e.target.closest('.pl-ed')); });
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-intip]'); if (!b) return; var i = b.parentNode.querySelector('input'), lihat = i.type === 'password'; i.type = lihat ? 'text' : 'password'; b.innerHTML = ik(lihat ? 'visibility_off' : 'visibility'); b.setAttribute('aria-label', lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'); });
+/* ---------- Editor format CoA per produk ---------- */
+function fcPreset(v) { if (!v) return ''; v = PL.rapikanFormat(v).v; var f = PL.FORMAT_COA.filter(function (x) { return PL.rapikanFormat(x.b).v === v; }); return !v ? '' : f.length ? f[0].id : 'sendiri'; }
+function edFormat(v, id) {
+  var b = PL.formatCoa({ format_coa: v }), sendiri = b.sendiri, pilih = sendiri ? fcPreset(v) : '';
+  return '<div class="fc-ed"><input type="hidden" name="format_coa" value="' + esc(sendiri ? PL.rapikanFormat(v).v : '') + '"><select class="isian" id="' + id + 'p" data-fc-pilih><option value="">Otomatis mengikuti nama produk</option>' + PL.FORMAT_COA.map(function (f) { return '<option value="' + f.id + '"' + (f.id === pilih ? ' selected' : '') + '>' + esc(f.nama) + '</option>'; }).join('') + '<option value="sendiri"' + (pilih === 'sendiri' ? ' selected' : '') + '>Diatur khusus</option></select><div data-fc-isi></div></div>';
+}
+function fcParam(ed) { var h = ed.closest('form').param_lain; return PL.paramLain({ param_lain: h ? h.value : '' }); }
+function fcOpsi(ed, k) {
+  var o = Object.keys(PL.LABEL_COA).map(function (x) { return [x, { appearance: 'Appearance', ph: 'pH', sg: 'SG', ts: 'Kadar Air', cl: 'Cl Content', ftir: 'Korelasi FTIR' }[x]]; }).concat(fcParam(ed).map(function (q) { return [PL.kunciLain(q.n), q.n]; }));
+  if (/^x:/.test(k) && !o.some(function (x) { return x[0] === k; })) o.push([k, k.slice(2) + ' (belum ada di parameter lain)']);
+  return o.concat([['', 'Teks tetap']]).map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === k ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+}
+function fcBaris(ed, x) {
+  var i = function (k, ph, lb) { return '<input class="isian" type="text" autocomplete="off" data-fc="' + k + '" value="' + esc(String(x[k] || '').replace(/\n/g, ' ')) + '" placeholder="' + ph + '" aria-label="' + lb + '">'; };
+  return '<div class="fc-b"><select class="isian" data-fc="k" aria-label="Asal hasil">' + fcOpsi(ed, x.k || '') + '</select>' + i('n', 'Nama di CoA', 'Nama yang tercetak di CoA') + i('s', x.k ? 'Spesifikasi otomatis' : 'Teks spesifikasi', 'Teks spesifikasi') + i('h', x.k ? 'Hasil otomatis' : 'Teks hasil', 'Teks hasil') + '<span class="fc-t"><button type="button" class="tbl-ikon" data-fc-naik aria-label="Naikkan">' + ik('arrow_upward', 'k') + '</button><button type="button" class="tbl-ikon" data-fc-turun aria-label="Turunkan">' + ik('arrow_downward', 'k') + '</button><button type="button" class="tbl-ikon" data-fc-hapus aria-label="Hapus baris">' + ik('delete', 'k') + '</button></span></div>';
+}
+function fcSpek(ed) { var d = bacaForm(ed.closest('form')), s = {}; Object.keys(d).forEach(function (k) { s[k] = /_(min|maks)$/.test(k) ? (function (n) { return n === '' || isNaN(n) ? '' : n; })(PL.angka(d[k])) : d[k]; }); return s; }
+/* Mode otomatis: daftar yang akan tercetak. Mode khusus: baris yang bisa diubah */
+function fcGambar(ed) {
+  var s = fcSpek(ed), f = PL.formatCoa(s), w = $('[data-fc-isi]', ed);
+  if (f.sendiri) w.innerHTML = '<div class="fc-kepala" aria-hidden="true"><span>Asal hasil</span><span>Parameters</span><span>Specifications</span><span>Results</span><span></span></div>' + f.b.map(function (x) { return fcBaris(ed, x); }).join('') + '<button type="button" class="tbl" data-fc-tambah>' + ik('add', 'k') + 'Tambah Baris</button><p class="ket">Kolom yang dikosongkan diisi otomatis dari batas spesifikasi dan hasil Inspeksi FG.</p>';
+  else w.innerHTML = '<p class="ket">' + (f.id === 'umum' ? 'Format umum dipakai karena nama produk tidak termasuk format khusus.' : 'Memakai format <b>' + esc(f.nama) + '</b>.') + ' Parameter yang tercetak: ' + f.b.map(function (x) { return esc(x.n); }).join(', ') + '.</p>';
+}
+function fcSinkron(ed) { var a = $$('.fc-b', ed).map(function (b) { var o = {}; $$('[data-fc]', b).forEach(function (i) { o[i.dataset.fc] = i.value.trim(); }); return o; }); var v = ed.querySelector('[name=format_coa]').value = a.length ? JSON.stringify(a) : ''; $('[data-fc-pilih]', ed).value = v ? 'sendiri' : ''; }
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t.closest) return; var ed = t.closest('.fc-ed');
+  if (t.matches('[data-dok-file]')) { var n = t.files[0], lb = $('[data-dok-nama]', t.closest('label')); if (n && n.size > 8 * 1024 * 1024) { Toast('Ukuran berkas maksimal 8 MB.', 'salah'); t.value = ''; n = null; } lb.textContent = n ? n.name : 'Pilih berkas'; return; }
+  if (!ed) return;
+  if (t.hasAttribute('data-fc-pilih')) {
+    var h = ed.querySelector('[name=format_coa]'), f = PL.FORMAT_COA.filter(function (x) { return x.id === t.value; })[0], form = ed.closest('form');
+    if (f || t.value === 'sendiri') {
+      h.value = JSON.stringify(f ? f.b : PL.formatCoa(fcSpek(ed)).b); var kurang = PL.formatCoa({ format_coa: h.value }).b.filter(function (x) { return /^x:/.test(x.k) && !fcParam(ed).some(function (q) { return PL.kunciLain(q.n) === x.k; }); });
+      kurang.forEach(function (x) { var pe = $('.pl-ed', form), w = pe && $('[data-pl-baris]', pe); if (!w) return; w.insertAdjacentHTML('beforeend', barisParam({ n: x.n, s: x.n === 'Viscosity' ? 'cps' : '' })); sinkronParam(pe); Toast('Parameter ' + x.n + ' ditambahkan ke Parameter lain. Isi batasnya bila ada.', 'info'); });
+    } else h.value = '';
+    fcGambar(ed);
+  } else if (t.dataset.fc === 'k') { var b = t.closest('.fc-b'), nm = $('[data-fc=n]', b), lama = b.dataset.oto || ''; if (!nm.value || nm.value === lama || Object.keys(PL.LABEL_COA).some(function (k) { return PL.LABEL_COA[k] === nm.value; })) nm.value = PL.LABEL_COA[t.value] || (/^x:/.test(t.value) ? t.selectedOptions[0].textContent : ''); $('[data-fc=s]', b).placeholder = t.value ? 'Spesifikasi otomatis' : 'Teks spesifikasi'; $('[data-fc=h]', b).placeholder = t.value ? 'Hasil otomatis' : 'Teks hasil'; fcSinkron(ed); }
+});
+document.addEventListener('input', function (e) { var ed = e.target.closest && e.target.closest('.fc-ed'); if (ed && e.target.dataset.fc) fcSinkron(ed); });
+document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('.fc-b select')) { var k = e.target.value; e.target.innerHTML = fcOpsi(e.target.closest('.fc-ed'), k); } });   // parameter lain bisa baru saja ditambah
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-fc-tambah],[data-fc-naik],[data-fc-turun],[data-fc-hapus]'); if (!t) return; var ed = t.closest('.fc-ed'), b = t.closest('.fc-b');
+  if (t.hasAttribute('data-fc-tambah')) { t.insertAdjacentHTML('beforebegin', fcBaris(ed, { k: '' })); $('[data-fc=n]', t.previousElementSibling).focus(); return; }
+  if (t.hasAttribute('data-fc-naik')) { var a = b.previousElementSibling; if (a && a.matches('.fc-b')) a.before(b); } else if (t.hasAttribute('data-fc-turun')) { var c = b.nextElementSibling; if (c && c.matches('.fc-b')) c.after(b); } else b.remove();
+  fcSinkron(ed); if (!$('.fc-b', ed)) { $('[data-fc-pilih]', ed).value = ''; fcGambar(ed); }
+});
 function bacaForm(form) { var o = {}; $$('[name]', form).forEach(function (i) { if (i.type === 'radio') { if (i.checked) o[i.name] = i.value; } else if (i.type === 'checkbox') o[i.name] = i.checked; else o[i.name] = i.value.trim(); }); return o; }
 function tandaiSalah(form, kolom) {
   $$('.f', form).forEach(function (f) { var s = $('.salah', f), p = (kolom || {})[f.dataset.f], i = $('.isian', f); if (!s) return; s.hidden = !p; s.textContent = p || ''; if (i) { if (p) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); } });
@@ -95,7 +143,7 @@ function pasangKombo(input, sumber, pilih) {
     ul.innerHTML = hasil.length ? hasil.map(function (x, i) { return '<li role="option" data-i="' + i + '" aria-selected="' + (i === aktif) + '">' + esc(x.v) + (x.ket ? '<small>' + esc(x.ket) + '</small>' : '') + '</li>'; }).join('') : '<li class="tiada">Tidak ada yang cocok</li>'; input.setAttribute('aria-expanded', 'true');
   };
   var ambil = function (i) { var x = hasil[i]; if (!x) return; input.value = x.v; tutup(); pilih(x); rapikanSalah(input.form, input.name); };
-  input.addEventListener('focus', function () { if (!input.readOnly) buka(true); }); input.addEventListener('click', function () { if (!ul && !input.readOnly) buka(true); }); input.addEventListener('input', function () { buka(); }); input.addEventListener('blur', function () { tutup(); var x = sumber().filter(function (y) { return PL.norma(y.v) === PL.norma(input.value); })[0]; if (x && x.v !== input.value) { input.value = x.v; pilih(x); } });
+  input.addEventListener('focus', function () { if (!input.readOnly) buka(true); }); input.addEventListener('click', function () { if (!ul && !input.readOnly) buka(true); }); input.addEventListener('input', function () { buka(); }); input.addEventListener('blur', function () { tutup(); var x = sumber().filter(function (y) { return PL.norma(y.v) === PL.norma(input.value); }); x = x.length > 1 && x[0].ganda ? null : x[0]; if (x && x.v !== input.value) { input.value = x.v; pilih(x); } });
   input.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!ul) return buka(true); aktif = Math.max(0, Math.min(hasil.length - 1, aktif + (e.key === 'ArrowDown' ? 1 : -1))); $$('li', ul).forEach(function (li, i) { li.setAttribute('aria-selected', i === aktif); if (i === aktif) li.scrollIntoView({ block: 'nearest' }); }); } else if (e.key === 'Enter' && ul && aktif > -1) { e.preventDefault(); ambil(aktif); } else if (e.key === 'Escape' && ul) { e.preventDefault(); e.stopPropagation(); tutup(); } });
 }
 

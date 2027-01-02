@@ -53,7 +53,7 @@ var Ekspor = (function () {
     return { nama: nama, baris: B, lebar: kol.map(function (k) { return k.w || 16; }), beku: 4, filter: 4, tinggi: { 0: 24, 3: 30 } };
   }
   E.modulX = function (m, rows, ket, cfg) {
-    var lewat = { data: 1, dihapus: 1, tutup: 1, fg_id: 1, lembar: 1, diubah: 1, diubah_oleh: 1 };
+    var lewat = { data: 1, dihapus: 1, tutup: 1, fg_id: 1, lembar: 1, spek_id: 1, diubah: 1, diubah_oleh: 1 };
     var kol = PL.kolom(m).filter(function (c) { return !lewat[c.k]; }).map(function (c) { return { h: c.h, w: c.t === 'panjang' ? 34 : c.t === 'angka' ? 12 : c.t === 'tanggal' ? 14 : Math.max(12, Math.min(26, c.h.length + 4)), g: c.t === 'tanggal' ? 'tgl' : c.k === 'qty' ? 'angka' : c.t === 'angka' ? c.des === 0 ? 'n0' : c.des === 3 ? 'n3' : c.des === 4 ? 'n4' : 'n2' : c.t === 'panjang' ? 'bungkus' : 'teks', v: function (r) { if (m === 'trialmix' && c.k === 'template') return (PL.TEMPLATE[r.template] || {}).nama || r.template; if (c.k === 'life') return PL.sisaSimpan(r, hariIni()); if (m === 'rm' && c.k === 'status') return PL.statusRM(r, hariIni(), +cfg.HARI_RETEST || 30); if (m === 'alat' && c.k === 'status') return PL.statusAlat(r, hariIni(), +cfg.HARI_KALIBRASI || 30); return r[c.k]; } }; });
     return tabelX({ fg: 'FG', rm: 'RM', coa: 'CoA', sampel: 'Penerimaan Sampel', kirim: 'Pengiriman Sampel', alat: 'Alat dan Kalibrasi', trialmix: 'Trialmix' }[m] || m, PL.JENIS[m], ket, kol, rows);
   };
@@ -127,32 +127,40 @@ var Ekspor = (function () {
     p.kotak(0, 0, p.w, 5, '#A51F26'); if (PL.pakaiLogo(cfg)) p.gambarLogo(36, 18, 178); else p.teks(36, 38, cfg.PERUSAHAAN || 'PENTALABS', { z: 18, b: 1, c: '#1F3A6B', maks: p.w - 330 });
     p.teks(36, 57, cfg.ALAMAT || 'R&D and Quality dept', { z: 8, c: '#6B7280', maks: p.w - 330 }); p.teks(p.w - 36, 36, kanan1, { z: 12.5, b: 1, c: '#1F3A6B', r: 'kanan' }); p.teks(p.w - 36, 52, kanan2 || '', { z: 9, c: '#6B7280', r: 'kanan' }); p.garis(36, 67, p.w - 36, 67, '#1F3A6B', 1);
   }
-  function kaki(p) { var n = p.hal.length, wk = PL.fmtTgl(hariIni()); p.hal.forEach(function (s, i) { p.s = s; p.garis(36, p.h - 30, p.w - 36, p.h - 30); p.teks(36, p.h - 18, 'Dibuat dari PENTALABS pada ' + wk, { z: 7.5, c: '#6B7280' }); p.teks(p.w - 36, p.h - 18, 'Halaman ' + (i + 1) + ' dari ' + n, { z: 7.5, c: '#6B7280', r: 'kanan' }); }); }
   function pasangan(p, y, data) { var kw = (p.w - 72) / 2; data.forEach(function (d, i) { var x = 36 + (i % 2) * kw, yy = y + Math.floor(i / 2) * 18; p.teks(x, yy, d[0], { z: 8.5, c: '#6B7280' }); p.teks(x + 100, yy, d[1] || '–', { z: 9, b: 1, maks: kw - 108 }); }); return y + Math.ceil(data.length / 2) * 18; }
   function tabelUji(p, y, rows) { var k = [36, 190, 330, 450], w = p.w - 72; p.kotak(36, y, w, 22, '#1F3A6B'); ['Parameter', 'Spesifikasi', 'Hasil', 'Penilaian'].forEach(function (h, i) { p.teks(k[i] + 8, y + 14.5, h, { z: 9, b: 1, c: '#FFFFFF' }); }); y += 22; rows.forEach(function (r, i) { var ln = [r[0], r[1], r[2], r[3]].map(function (t, j) { return p.bungkus(t, (k[j + 1] || p.w - 36) - k[j] - 14, 9, j === 2 || j === 3); }), h = Math.max.apply(null, ln.map(function (l) { return l.length; })) * 12 + 10; if (i % 2) p.kotak(36, y, w, h, '#F7F7F8'); ln.forEach(function (l, j) { l.forEach(function (t, q) { p.teks(k[j] + 8, y + 15 + q * 12, t, { z: 9, b: j > 1, c: j === 3 ? t === 'Gagal' ? '#991B1B' : t === 'Lulus' ? '#166534' : '#6B7280' : '#1A1C1C' }); }); }); y += h; p.garis(36, y, 36 + w, y); }); return y; }
   function barisUji(spek, r, kunci) { return PL.nilai(spek, r).filter(function (x) { return kunci.indexOf(x.k) > -1 || x.batas || PL.ada(x.hasil); }).map(function (x) { return [x.label, x.batas || '–', PL.fmtHasil(x) || '–', x.status === 'Lulus' || x.status === 'Gagal' ? x.status : '–']; }); }
-  E.coaPDF = function (r, spek, cfg) {
-    var p = new PDF(), y, qty = PL.fmtLentur(r.qty, 3) + ' ' + (r.satuan || 'KG'), bs = PL.pisahDaftar(r.batch), banyak = bs.length > 1; kop(p, cfg, 'CERTIFICATE OF ANALYSIS', r.id);
-    y = pasangan(p, 96, [['Produk', r.kode], ['Customer', r.customer], ['Kategori', r.kategori], ['No Batch Eksternal', r.batch_eks], ['Quantity', qty], ['No Batch Internal', banyak ? bs.length + ' batch (lihat di bawah)' : r.batch], ['Tanggal Produksi', PL.fmtTgl(r.tgl_produksi)], ['Tanggal Issue', PL.fmtTgl(r.tgl_issue)], ['', ' '], ['Tanggal Kirim', PL.fmtTgl(r.tgl_kirim)]]);
-    if (banyak) { var lb = p.bungkus(bs.join(', '), p.w - 72 - 100, 9, 1); p.teks(36, y, 'No Batch Internal', { z: 8.5, c: '#6B7280' }); lb.forEach(function (t, i) { p.teks(136, y + i * 12, t, { z: 9, b: 1 }); }); y += lb.length * 12 + 6; }
-    var bu = barisUji(spek, { appearance: r.appearance, ph: r.ph, sg: r.sg, ts: '', cl: '', ftir: '' }, ['appearance', 'ph', 'sg']).slice(0, 3); if (banyak) bu.forEach(function (b) { if (/^(pH|SG)\b/.test(b[0])) b[0] += ' (rata-rata)'; });
-    p.teks(36, y + 20, 'Hasil Analisis', { z: 12, b: 1 }); y = tabelUji(p, y + 30, bu);
-    var cat = p.bungkus(banyak ? 'Nilai pH dan SG di atas adalah rata-rata dari ' + bs.length + ' batch internal yang tercantum pada sertifikat ini, diambil dari catatan inspeksi laboratorium ' + (r.fg_id || '') + '.' : 'Hasil di atas berlaku untuk batch yang tercantum pada sertifikat ini dan diambil dari catatan inspeksi laboratorium ' + (r.fg_id || '') + '.', p.w - 72, 8.5); cat.forEach(function (t, i) { p.teks(36, y + 22 + i * 12, t, { z: 8.5, c: '#6B7280' }); });
-    var x = p.w - 216; y += 64 + cat.length * 12; p.teks(x, y, 'Disetujui oleh,', { z: 9 }); p.garis(x, y + 66, p.w - 36, y + 66, '#1A1C1C'); p.teks(x, y + 80, cfg.PENANDATANGAN || ' ', { z: 10, b: 1 }); p.teks(x, y + 93, cfg.JABATAN || 'Manager Lab', { z: 9, c: '#6B7280' }); kaki(p); return p.blob('CoA ' + r.id + ' ' + r.kode);
+  /* Setiap dokumen digambar oleh satu fungsi E.gambar.* ke "kertas" p. Kertasnya bisa PDF (arsip Drive) atau Kanvas (pratinjau, PDF, PNG) */
+  E.gambar = {};
+  /* CoA mengikuti format Excel rujukan: tanpa logo, garis, dan nama departemen. Hurufnya Calibri, lihat huruf-coa.js */
+  E.gambar.coa = function (p, r, spek, cfg, fg) {
+    var k = 48, w = p.w - k * 2, y, H = '#1A1C1C', Z = 11.5, isi = PL.barisCoa(spek, r, fg); p.teks(p.w - k, 44, 'Date of issue :  ' + PL.fmtTglEN(r.tgl_issue), { z: Z, r: 'kanan' });
+    p.teks(p.w / 2, 128, 'CERTIFICATE OF ANALYSIS', { z: 18, b: 1, r: 'tengah' }); y = 156;
+    var atas = [['PRODUCT NAME', r.kode], ['BATCH', r.batch_eks], ['PRODUCTION DATE', PL.fmtTglEN(r.tgl_produksi)], ['QUANTITY', PL.fmtLentur(r.qty, 3) + ' ' + (r.satuan === 'Liter' ? 'Liters' : r.satuan || 'KG')]];
+    atas.forEach(function (d) { var ln = p.bungkus(d[1] || '-', w - 232, Z), h = ln.length * 14 + 7; p.kotak(k, y, w, h, null, H); p.teks(k + 16, y + 14.5, d[0], { z: Z }); p.teks(k + 204, y + 14.5, ':', { z: Z }); ln.forEach(function (t, i) { p.teks(k + 220, y + 14.5 + i * 14, t, { z: Z }); }); y += h; });
+    var para = function (t) { p.bungkus(t, w, Z).forEach(function (q) { p.teks(k, y, q, { z: Z }); y += 15; }); };
+    y += 26; para('A representative sample from above batch number has been tested in accordance with our internal interest test procedures and the results are as follows:'); y += 8;
+    var kol = [0, 0.34, 0.66, 1].map(function (q) { return k + w * q; }), baris = function (sel, b) {
+      var ln = sel.map(function (t, i) { return p.bungkus(t, kol[i + 1] - kol[i] - 26, Z, b); }), h = Math.max.apply(null, ln.map(function (l) { return l.length; })) * 14 + 7;
+      if (y + h > p.h - 60) { p.baru(); y = 48; } ln.forEach(function (l, i) { p.kotak(kol[i], y, kol[i + 1] - kol[i], h, null, H); l.forEach(function (t, q) { p.teks(t === '-' ? (kol[i] + kol[i + 1]) / 2 : kol[i] + 16, y + 14.5 + q * 14, t, { z: Z, b: b, r: t === '-' ? 'tengah' : '' }); }); }); y += h;
+    };
+    baris(['Parameters', 'Specifications', 'Results'], 1); isi.forEach(function (x) { baris([x.n, x.s, x.h]); });
+    if (y > p.h - 220) { p.baru(); y = 40; } y += 26; para('We certify that the quality of the above product conforms to all specifications for the above product.');
+    y += 34; p.teks(k, y, 'Certified True & Correct by', { z: Z }); y += 64; if (cfg.PENANDATANGAN) { p.teks(k, y, cfg.PENANDATANGAN, { z: Z }); y += 15; } p.teks(k, y, cfg.JABATAN || 'Chemist', { z: Z, b: 1 });
   };
-  E.hasilUjiPDF = function (m, r, spek, cfg) {
-    var p = new PDF(), fg = m === 'fg', q = PL.fmtLentur(r.qty, 3) + ' ' + (r.satuan || 'KG'), y; kop(p, cfg, 'HASIL UJI ' + (fg ? 'FINISH PRODUCT' : 'INCOMING MATERIAL'), r.id);
+  E.gambar.uji = function (p, m, r, spek, cfg) {
+    var fg = m === 'fg', q = PL.fmtLentur(r.qty, 3) + ' ' + (r.satuan || 'KG'), y; kop(p, cfg, 'HASIL UJI ' + (fg ? 'FINISH PRODUCT' : 'INCOMING MATERIAL'), r.id);
     y = pasangan(p, 96, fg ? [['Produk', r.kode], ['No Batch Internal', r.batch], ['Kategori', r.kategori], ['Tanggal Produksi', PL.fmtTgl(r.tgl_produksi)], ['Quantity', q], ['Re-test Date', PL.fmtTgl(r.tgl_retest)], ['Adjustment', r.adj || 'Tidak'], ['2nd Adjustment', r.adj2 || 'Tidak']] : [['Material', r.kode], ['Nomor Batch/Lot', r.batch], ['Supplier', r.supplier], ['Nomor PO', r.po], ['Quantity', q], ['Tanggal Terima', PL.fmtTgl(r.tgl_terima)], ['Manufacture Date', PL.fmtTgl(r.tgl_buat)], ['Expiry Date', PL.fmtTgl(r.tgl_exp)], ['Re-test Date', PL.fmtTgl(r.tgl_retest)], ['Life Time Storage', PL.sisaSimpan(r, hariIni())]]);
     var st = fg ? r.status : PL.statusRM(r, hariIni(), +cfg.HARI_RETEST || 30); p.teks(36, y + 20, 'Hasil Uji', { z: 12, b: 1 }); p.teks(p.w - 36, y + 20, 'Status: ' + st, { z: 12, b: 1, r: 'kanan', c: /Gagal|Kadaluarsa/.test(st) ? '#991B1B' : st === 'Lulus' ? '#166534' : '#854D0E' });
-    y = tabelUji(p, y + 30, barisUji(spek, r, ['appearance', 'ph', 'sg'])); var k = fg ? r.keterangan : r.lain; if (k) { p.teks(36, y + 22, 'Keterangan', { z: 9, b: 1 }); p.bungkus(k, p.w - 72, 9).slice(0, 12).forEach(function (t, i) { p.teks(36, y + 36 + i * 12, t); }); } p.teks(36, p.h - 42, 'Diinput oleh ' + (r.dibuat_oleh || '-'), { z: 8, c: '#6B7280' }); kaki(p); return p.blob('Hasil Uji ' + r.id);
+    y = tabelUji(p, y + 30, barisUji(spek, r, ['appearance', 'ph', 'sg'])); var k = fg ? r.keterangan : r.lain; if (k) { p.teks(36, y + 22, 'Keterangan', { z: 9, b: 1 }); p.bungkus(k, p.w - 72, 9).slice(0, 12).forEach(function (t, i) { p.teks(36, y + 36 + i * 12, t); }); } p.teks(36, p.h - 42, 'Diinput oleh ' + (r.dibuat_oleh || '-'), { z: 8, c: '#6B7280' });
   };
-  E.laporanPDF = function (rows, ket, cfg) {
-    var p = new PDF(true), kol = [['No', 30], ['Tanggal', 68], ['No Batch', 112], ['Kode Produk', 108], ['Nama Produk', 118], ['Customer / Asal', 130], ['Jenis Pengujian', 128], ['Status', 76]], y, kepala = function () { kop(p, cfg, 'LAPORAN', rows.length + ' data'); p.teks(36, 84, ket, { z: 9, c: '#59413F', maks: p.w - 72 }); y = 94; var x = 36; p.kotak(36, y, p.w - 72, 20, '#1F3A6B'); kol.forEach(function (k) { p.teks(x + 5, y + 13.5, k[0], { z: 8, b: 1, c: '#FFFFFF' }); x += k[1]; }); y += 20; };
-    kepala(); rows.forEach(function (r, i) { var s = [String(i + 1), PL.fmtTgl(r.tgl), r.batch, r.kode, r.nama, r.customer, r.jenisT, r.status], ln = s.map(function (t, j) { return p.bungkus(t, kol[j][1] - 9, 8, j === 2 || j === 7).slice(0, 3); }), h = Math.max.apply(null, ln.map(function (l) { return l.length; })) * 10 + 8, x = 36; if (y + h > p.h - 40) { p.baru(); kepala(); } if (i % 2) p.kotak(36, y, p.w - 72, h, '#F7F7F8'); ln.forEach(function (l, j) { l.forEach(function (t, q) { p.teks(x + 5, y + 12 + q * 10, t, { z: 8, b: j === 2 || j === 7, c: j === 7 ? /Gagal|Ditolak|Tidak Layak|Kadaluarsa|Terlambat/.test(r.status) ? '#991B1B' : /Lulus|Diterima|^Layak|Selesai|Terkirim/.test(r.status) ? '#166534' : '#854D0E' : '#1A1C1C' }); }); x += kol[j][1]; }); y += h; p.garis(36, y, p.w - 36, y); }); kaki(p); return p.blob('Laporan PENTALABS');
+  E.gambar.laporan = function (p, rows, ket, cfg) {
+    var kol = [['No', 30], ['Tanggal', 68], ['No Batch', 112], ['Kode Produk', 108], ['Nama Produk', 118], ['Customer / Asal', 130], ['Jenis Pengujian', 128], ['Status', 76]], y, kepala = function () { kop(p, cfg, 'LAPORAN', rows.length + ' data'); p.teks(36, 84, ket, { z: 9, c: '#59413F', maks: p.w - 72 }); y = 94; var x = 36; p.kotak(36, y, p.w - 72, 20, '#1F3A6B'); kol.forEach(function (k) { p.teks(x + 5, y + 13.5, k[0], { z: 8, b: 1, c: '#FFFFFF' }); x += k[1]; }); y += 20; };
+    kepala(); rows.forEach(function (r, i) { var s = [String(i + 1), PL.fmtTgl(r.tgl), r.batch, r.kode, r.nama, r.customer, r.jenisT, r.status], ln = s.map(function (t, j) { return p.bungkus(t, kol[j][1] - 9, 8, j === 2 || j === 7).slice(0, 3); }), h = Math.max.apply(null, ln.map(function (l) { return l.length; })) * 10 + 8, x = 36; if (y + h > p.h - 40) { p.baru(); kepala(); } if (i % 2) p.kotak(36, y, p.w - 72, h, '#F7F7F8'); ln.forEach(function (l, j) { l.forEach(function (t, q) { p.teks(x + 5, y + 12 + q * 10, t, { z: 8, b: j === 2 || j === 7, c: j === 7 ? /Gagal|Ditolak|Tidak Layak|Kadaluarsa|Terlambat/.test(r.status) ? '#991B1B' : /Lulus|Diterima|^Layak|Selesai|Terkirim/.test(r.status) ? '#166534' : '#854D0E' : '#1A1C1C' }); }); x += kol[j][1]; }); y += h; p.garis(36, y, p.w - 36, y); });
   };
   /* Lembar form R&D dalam satu halaman A4 mendatar, digambar dari definisi sel yang sama dengan Excel */
-  E.trialmixPDF = function (r, data, cfg) {
-    var p = new PDF(true), L = PL.lembarTrialmix(r, data, cfg), jml = function (a, i, n) { var s = 0; for (; n > 0; n--) s += a[i++] || 0; return s; }, kx = (p.w - 48) / jml(L.lebar, 1, 20), ky = (p.h - 46) / jml(L.tinggi, 2, L.tinggi.length), X = function (j) { return 24 + jml(L.lebar, 1, j - 1) * kx; }, Y = function (i) { return 14 + jml(L.tinggi, 2, i - 2) * ky; }, luas = {};
+  E.gambar.trialmix = function (p, r, data, cfg) {
+    var L = PL.lembarTrialmix(r, data, cfg), jml = function (a, i, n) { var s = 0; for (; n > 0; n--) s += a[i++] || 0; return s; }, kx = (p.w - 48) / jml(L.lebar, 1, 20), ky = (p.h - 46) / jml(L.tinggi, 2, L.tinggi.length), X = function (j) { return 24 + jml(L.lebar, 1, j - 1) * kx; }, Y = function (i) { return 14 + jml(L.tinggi, 2, i - 2) * ky; }, luas = {};
     L.gabung.forEach(function (g) { for (var i = 0; i < g[2]; i++) for (var j = 0; j < g[3]; j++) luas[(g[0] - 1 + i) + '.' + (g[1] - 1 + j)] = i || j ? 0 : g; });
     L.baris.forEach(function (b, i) { for (var j = 1; j < L.kolom; j++) {
       var c = b[j], m = luas[i + '.' + j]; if (!c || m === 0 || i < 2) continue; var g = PL.GAYA_TRIAL[c.g], x = X(j), y = Y(i), w = X(j + (m ? m[3] : 1)) - x, h = Y(i + (m ? m[2] : 1)) - y, v = c.v;
@@ -161,7 +169,32 @@ var Ekspor = (function () {
       var z = g.z > 12 ? 12 : g.z * 0.8; if (g.atas) { p.bungkus(v, w - 8, z, g.b).slice(0, Math.floor(h / (z + 2))).forEach(function (t, q) { p.teks(x + 4, y + z + 3 + q * (z + 2), t, { z: z }); }); continue; }
       p.teks(g.al === 'c' ? x + w / 2 : g.al === 'r' ? x + w : x + (g.polos ? 0 : 3), y + h / 2 + z * 0.36, v, { z: z, b: g.b, c: g.fg || '#000000', r: g.al === 'c' ? 'tengah' : g.al === 'r' ? 'kanan' : '', maks: w - (g.al === 'c' ? 1 : 5) });
     } });
-    if (PL.pakaiLogo(cfg)) p.gambarLogo(p.w - 24 - 116, 9.5, 116); kaki(p); return p.blob('Trialmix ' + r.id);
+    if (PL.pakaiLogo(cfg)) p.gambarLogo(p.w - 24 - 116, 9.5, 116);
+  };
+  E.MENDATAR = { laporan: true, trialmix: true };
+  /* Salinan arsip untuk Google Drive */
+  E.pdf = function (jenis, arg, judul) { if (jenis === 'coa') return PratinjauExport.pdf(E.susun(PratinjauExport.Dok, jenis, arg, null)); var p = new PDF(E.MENDATAR[jenis]); E.gambar[jenis].apply(null, [p].concat(arg)); return p.blob(judul); };
+  /* Kertas pratinjau: metode sama dengan PDF, hasilnya diteruskan ke Dok milik pratinjau-export.js */
+  var polos = function (t) { return String(t).replace(/[\u2265\u2264\u2192\u2212\u00a0\u2082\u2083\u00b2]/g, function (c) { return GANTI[c]; }); };
+  function Kanvas(Dok, baring, logo, huruf) { this.d = new Dok({ lanskap: !!baring }); this.w = this.d.W; this.h = this.d.H; this.g = logo; this.f = huruf || 'H'; }
+  Kanvas.prototype = {
+    baru: function () { this.d.baru(); }, lebar: function (t, z, b) { return this.f === 'H' ? PDF.prototype.lebar.call(this, t, z, b) : PratinjauExport.lebar(polos(t), this.f + (b ? 'B' : ''), z); }, bungkus: PDF.prototype.bungkus,
+    teks: function (x, y, t, o) { o = o || {}; if (t === '' || t === undefined || t === null) return; var z = o.z || 9; t = polos(t); if (o.maks) while (t.length > 1 && this.lebar(t, z, o.b) > o.maks) t = t.slice(0, t.length > 3 ? -4 : -1).replace(/\.+$/, '') + (t.length > 3 ? '...' : ''); this.d.teks(x, y, t, { f: this.f + (o.b ? 'B' : ''), z: z, w: o.c || '#1A1C1C', rata: o.r || '' }); },
+    garis: function (x1, y1, x2, y2, c, t) { this.d.garis(x1, y1, x2, y2, t || .5, c || '#D9D9D9'); },
+    kotak: function (x, y, w, h, isi, grs) { if (isi) this.d.kotak(x, y, w, h, isi); if (!grs) return; var d = this.d; [[x, y, x + w, y], [x, y + h, x + w, y + h], [x, y, x, y + h], [x + w, y, x + w, y + h]].forEach(function (q) { d.garis(q[0], q[1], q[2], q[3], .5, grs); }); },
+    gambarLogo: function (x, y, w) { if (this.g) this.d.logo(this.g, x, y, w * LOGO_H / LOGO_W); }
+  };
+  E.susun = function (Dok, jenis, arg, logo) { var p = new Kanvas(Dok, E.MENDATAR[jenis], logo, jenis === 'coa' ? 'C' : 'H'); E.gambar[jenis].apply(null, [p].concat(arg)); return p.d; };
+  /* Huruf CoA. Panggil setelah pratinjau-export.js dan huruf-coa.js dimuat */
+  E.siapHuruf = function () { return Promise.all(HURUF_COA.map(PratinjauExport.tambahHuruf)); };
+  /* Logo PNG → JPEG, satu-satunya format gambar yang diterima pratinjau-export.js. Ukuran asli dipertahankan supaya tetap tajam */
+  var janjiLogo = null;
+  E.siapLogo = function (cfg) {
+    if (!PL.pakaiLogo(cfg)) return Promise.resolve(null);
+    return janjiLogo = janjiLogo || new Promise(function (ok) {
+      var g = new Image(), u = URL.createObjectURL(new Blob([LOGO], { type: 'image/png' })); g.onerror = function () { janjiLogo = null; ok(null); };
+      g.onload = function () { var k = document.createElement('canvas'); k.width = g.naturalWidth; k.height = g.naturalHeight; var c = k.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, k.width, k.height); c.drawImage(g, 0, 0); URL.revokeObjectURL(u); ok({ b64: k.toDataURL('image/jpeg', .94).split(',')[1], l: k.width, t: k.height }); }; g.src = u;
+    });
   };
   E.PDF = PDF; return E;
 })();
